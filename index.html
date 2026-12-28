@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@1.96.0/dist/umd/lucide.min.js"></script>
+<style>
+@layer theme, base, components, utilities;
+
+:root {
+  --tinta: #14252b; --tinta2: #51646b; --tinta3: #64757c;
+  --papel: #f3f5f5; --sup: #ffffff; --linea: #dde4e5; --linea2: #edf1f1;
+  --pri: #0e6670; --pri2: #0a4f57; --pri-s: #e3f1f2;
+  --nav: #0c2f38; --nav2: #164450;
+  --ok: #1c7a45; --ok-s: #e4f4ea; --mal: #b3261e; --mal-s: #fbeae9; --ojo: #8a5a00; --ojo-s: #fdf2da;
+}
+
+@layer components {
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 14px/1.45 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  [hidden] { display: none !important; }
+  svg.lucide { width: 17px; height: 17px; flex: none; }
+  :focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+
+  .app { display: flex; min-height: 100vh; }
+  .nav { width: 226px; flex: none; background: var(--nav); color: #d5e4e6; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 30; }
+  .marca { padding: 20px 20px 16px; }
+  .marca strong { display: block; font-size: 17px; color: #fff; }
+  .marca span { font-size: 12px; color: #a3bec3; }
+  .nav button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 20px; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; font-size: 14px; }
+  .nav button:hover { background: var(--nav2); }
+  .nav button:focus-visible { outline-color: #fff; outline-offset: -3px; }
+  .nav button[aria-current="page"] { background: var(--nav2); color: #fff; font-weight: 600; }
+  .nav-pie { margin-top: auto; padding: 16px 20px; font-size: 12px; color: #a3bec3; line-height: 1.7; }
+  .nav-pie b { color: #fff; font-weight: 600; }
+  .velo { display: none; }
+
+  .main { flex: 1; min-width: 0; }
+  .barra { display: flex; align-items: center; gap: 8px; padding: 13px 24px; background: var(--sup); border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 20; }
+  .barra h1 { font-size: 18px; font-weight: 650; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vista { padding: 20px 24px 60px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 13px; min-height: 36px; border-radius: 7px; border: 1px solid var(--linea); background: var(--sup); color: var(--tinta); font-weight: 550; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--linea2); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn-pri { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .btn-pri:hover { background: var(--pri2); }
+  .btn-mal { background: var(--mal); border-color: var(--mal); color: #fff; }
+  .btn-mal:hover { background: #8f1d17; }
+  .btn-ch { padding: 4px 9px; min-height: 30px; font-size: 12.5px; }
+  .btn-ico { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 7px; border: 0; background: transparent; color: var(--tinta2); cursor: pointer; }
+  .btn-ico.solo-movil { display: none; }
+  .btn-ico:hover { background: var(--linea2); color: var(--tinta); }
+
+  .panel { background: var(--sup); border: 1px solid var(--linea); border-radius: 10px; }
+  .panel > header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 13px 16px 0; }
+  .panel h2, .sec h3 { margin: 0; font-size: 14px; font-weight: 650; }
+  .panel .cuerpo { padding: 12px 16px 16px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+  .kpi { background: var(--sup); border: 1px solid var(--linea); border-radius: 10px; padding: 13px 15px; min-width: 0; }
+  .kpi .et { font-size: 12.5px; color: var(--tinta2); }
+  .kpi .val { font-size: 21px; font-weight: 650; margin: 3px 0 4px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .kpi .sub { font-size: 12px; color: var(--tinta2); line-height: 1.5; }
+  .kpi.dest { background: var(--pri2); border-color: var(--pri2); color: #fff; }
+  .kpi.dest .et, .kpi.dest .sub { color: #cfe6e8; }
+  .grupo-t { font-size: 13px; font-weight: 650; color: var(--tinta2); margin: 20px 0 8px; }
+  .graf { position: relative; height: 250px; }
+  details.tabla-graf { font-size: 12.5px; color: var(--tinta2); margin-top: 8px; }
+  details.tabla-graf summary { cursor: pointer; }
+  details.tabla-graf td { padding: 3px 12px 3px 0; }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 14px; }
+  .filtros label { font-size: 12px; color: var(--tinta2); display: block; }
+  .filtros .ctl { display: block; margin-top: 2px; width: auto; min-width: 118px; max-width: 200px; }
+  .filtros .busca { min-width: 220px; }
+
+  .ctl { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid #c3cfd1; border-radius: 7px; background: #fff; color: var(--tinta); font: inherit; font-size: 14px; }
+  .ctl:focus { outline: 2px solid var(--pri); outline-offset: -1px; border-color: var(--pri); }
+  .ctl[readonly], .ctl:disabled { background: var(--linea2); color: var(--tinta2); }
+  textarea.ctl { min-height: 66px; resize: vertical; }
+  .campo { display: block; font-size: 12.5px; color: var(--tinta2); min-width: 0; }
+  .campo .ctl { margin-top: 3px; }
+  .campo .hint { display: block; margin-top: 3px; font-size: 12px; color: var(--tinta3); }
+  .campo .req { color: var(--mal); }
+  .rejilla { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+  .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+
+  .tabla-w { overflow-x: auto; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .t th { text-align: left; font-size: 12px; font-weight: 600; color: var(--tinta2); padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; background: var(--sup); }
+  .t td { padding: 10px 12px; border-bottom: 1px solid var(--linea2); vertical-align: top; }
+  .t tbody tr:hover { background: #f8fafa; }
+  .t tbody tr:last-child td { border-bottom: 0; }
+  .t .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .t .acc { white-space: nowrap; text-align: right; }
+  .sec-l { display: block; font-size: 12px; color: var(--tinta2); }
+  .enlace { background: none; border: 0; padding: 0; color: var(--pri); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+  .enlace:hover { text-decoration: underline; }
+  .vacio { padding: 34px 20px; text-align: center; color: var(--tinta2); }
+
+  .chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 550; background: var(--linea2); color: #3c4f56; white-space: nowrap; }
+  .chip.ok { background: var(--ok-s); color: var(--ok); } .chip.mal { background: var(--mal-s); color: var(--mal); }
+  .chip.ojo { background: var(--ojo-s); color: var(--ojo); } .chip.pri { background: var(--pri-s); color: var(--pri2); }
+  .pos { color: var(--ok); } .neg { color: var(--mal); }
+
+  .tira { display: flex; flex-wrap: wrap; gap: 6px 26px; padding: 11px 16px; border-bottom: 1px solid var(--linea); font-size: 13px; color: var(--tinta2); }
+  .tira b { color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+  .nota { display: flex; gap: 9px; padding: 10px 14px; border-radius: 8px; background: var(--ojo-s); color: #6b4600; font-size: 13px; margin-bottom: 14px; }
+  .nota.info { background: var(--pri-s); color: var(--pri2); }
+  #aviso .nota { margin: 14px 24px 0; }
+
+  .conm { display: inline-flex; border: 1px solid #c3cfd1; border-radius: 7px; overflow: hidden; background: #fff; }
+  .conm button { border: 0; background: none; padding: 6px 13px; min-height: 34px; cursor: pointer; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; color: var(--tinta2); }
+  .conm button[aria-pressed="true"] { background: var(--pri); color: #fff; font-weight: 600; }
+  .pest { display: flex; gap: 20px; border-bottom: 1px solid var(--linea); margin-bottom: 16px; overflow-x: auto; }
+  .pest button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0 10px; cursor: pointer; font-size: 14px; color: var(--tinta2); white-space: nowrap; }
+  .pest button[aria-selected="true"] { color: var(--pri2); border-color: var(--pri); font-weight: 650; }
+
+  .kanban { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+  .kcol { width: 258px; flex: none; background: #e9eeee; border-radius: 10px; padding: 10px; min-height: 160px; }
+  .kcol.encima { box-shadow: inset 0 0 0 2px var(--pri); }
+  .kcol h3 { margin: 0 2px 8px; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; gap: 8px; }
+  .kcol h3 span { font-weight: 500; color: var(--tinta2); }
+  .kcard { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 10px 11px; margin-bottom: 8px; cursor: grab; }
+  .kcard .ctl { min-height: 30px; font-size: 12.5px; padding: 3px 6px; margin-top: 8px; }
+
+  .capa { position: fixed; inset: 0; background: rgba(9, 28, 33, .5); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 28px 16px; overflow-y: auto; }
+  .capa-dlg { z-index: 60; align-items: center; }
+  .caja { background: var(--sup); border-radius: 12px; width: 100%; max-width: 780px; box-shadow: 0 18px 50px rgba(9, 28, 33, .28); }
+  .caja.ancha { max-width: 1040px; } .caja.chica { max-width: 440px; }
+  .caja > header { display: flex; align-items: center; gap: 10px; padding: 15px 20px; border-bottom: 1px solid var(--linea); position: sticky; top: -28px; background: var(--sup); border-radius: 12px 12px 0 0; z-index: 2; }
+  .caja > header h2 { margin: 0; font-size: 16px; font-weight: 650; flex: 1; min-width: 0; }
+  .caja .cont { padding: 18px 20px; }
+  .caja > form > footer, .caja > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 13px 20px; border-top: 1px solid var(--linea); position: sticky; bottom: -28px; background: var(--sup); border-radius: 0 0 12px 12px; z-index: 2; }
+  .sec { border-top: 1px solid var(--linea2); padding-top: 15px; margin-top: 16px; }
+  .sec > .cab { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 11px; }
+  .error-f { background: var(--mal-s); color: var(--mal); padding: 9px 13px; border-radius: 8px; margin-bottom: 14px; font-size: 13.5px; }
+
+  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; background: var(--pri-s); border-radius: 9px; padding: 13px 16px; }
+  .calc div { font-size: 12.5px; color: var(--pri2); min-width: 0; }
+  .calc b { display: block; font-size: 16px; color: var(--tinta); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .calc small { color: var(--tinta2); font-size: 12px; }
+
+  .imp { border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .imp.off { opacity: .62; background: #fafbfb; }
+  .imp .cabi { display: flex; align-items: center; gap: 9px; }
+  .imp .cabi input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--pri); flex: none; }
+  .imp .cabi .nom { flex: 1; min-width: 0; font-weight: 600; }
+  .imp .cuer { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 9px; margin-top: 9px; }
+
+  .sw { position: relative; width: 38px; height: 22px; border-radius: 11px; border: 0; background: #9fb0b4; cursor: pointer; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .sw[aria-checked="true"] { background: var(--ok); } .sw[aria-checked="true"]::after { left: 19px; }
+
+  .fila-l { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--linea2); }
+  .fila-l:last-child { border-bottom: 0; }
+  .fila-l .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .fila-l .txt small { display: block; color: var(--tinta2); font-size: 12.5px; }
+  .fila-l.hecha .txt > b { color: var(--tinta2); font-weight: 500; }
+
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 11px 18px; }
+  .datos div { overflow-wrap: anywhere; } .datos small { display: block; font-size: 12px; color: var(--tinta2); }
+
+  .cargando { text-align: center; color: var(--tinta2); padding: 90px 20px; }
+  .giro { width: 30px; height: 30px; border: 3px solid var(--linea); border-top-color: var(--pri); border-radius: 50%; margin: 0 auto 12px; animation: g .8s linear infinite; }
+  .ocupado { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 90; background: linear-gradient(90deg, transparent, var(--pri), transparent); background-size: 45% 100%; background-repeat: no-repeat; animation: b 1s linear infinite; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  @keyframes b { from { background-position: -80% 0; } to { background-position: 180% 0; } }
+  .toasts { position: fixed; left: 18px; bottom: 18px; pointer-events: none; z-index: 95; display: flex; flex-direction: column; gap: 8px; max-width: min(400px, calc(100vw - 36px)); }
+  .toast { background: var(--tinta); color: #fff; padding: 11px 15px; border-radius: 8px; box-shadow: 0 8px 24px rgba(9, 28, 33, .25); font-size: 13.5px; }
+  .toast.mal { background: var(--mal); }
+
+  @media (max-width: 900px) {
+    .nav { position: fixed; left: 0; transform: translateX(-100%); transition: transform .2s; visibility: hidden; }
+    .nav.abierta { transform: none; visibility: visible; }
+    .nav.abierta + .velo { display: block; position: fixed; inset: 0; background: rgba(9, 28, 33, .5); z-index: 25; }
+    .btn-ico.solo-movil { display: inline-flex; }
+    .barra { padding: 10px 14px; } .vista { padding: 14px 14px 60px; } #aviso .nota { margin: 12px 14px 0; }
+  }
+  @media (max-width: 640px) {
+    .c3, .c4, .c6 { grid-column: span 6; } .c8 { grid-column: span 12; }
+    .c6.solo, .c4.solo { grid-column: span 12; }
+    .capa { padding: 0; } .capa-dlg { padding: 16px; }
+    #modal .caja { border-radius: 0; min-height: 100vh; } .caja > header { top: 0; border-radius: 0; }
+    .caja > form > footer, .caja > footer { bottom: 0; }
+    .filtros label { flex: 1 1 44%; } .filtros .ctl { width: 100%; max-width: none; min-width: 0; }
+    .filtros label.l-busca { flex-basis: 100%; }
+    .ctl { font-size: 16px; }
+    .toasts { left: 12px; right: 12px; top: 12px; bottom: auto; max-width: none; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } .kpi { padding: 11px 12px; } .kpi .val { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nav, .sw::after { transition: none; } }
+}
+</style>
+</head>
+<body>
+  <div id="app" class="app">
+    <aside id="nav" class="nav" aria-label="Módulos">
+      <div class="marca">
+        <strong>CRM Broker</strong>
+        <span>Salta, Argentina</span>
+      </div>
+      <nav id="menu"></nav>
+      <div class="nav-pie" id="tcPie"></div>
+    </aside>
+    <div id="velo" class="velo" data-a="cerrarNav"></div>
+
+    <main class="main">
+      <header class="barra">
+        <button class="btn-ico solo-movil" data-a="abrirNav" aria-label="Abrir menú"><i data-lucide="menu"></i></button>
+        <h1 id="titulo"></h1>
+        <div class="flex-1"></div>
+        <button class="btn-ico" data-a="refrescar" aria-label="Actualizar datos" title="Actualizar datos"><i data-lucide="refresh-cw"></i></button>
+        <button class="btn btn-pri" data-a="nuevoMov"><i data-lucide="plus"></i><span>Movimiento</span></button>
+      </header>
+      <div id="aviso"></div>
+      <section id="vista" class="vista">
+        <div class="cargando"><div class="giro"></div><p>Cargando la planilla…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="capa" hidden></div>
+  <div id="dialogo" class="capa capa-dlg" hidden></div>
+  <div id="ocupado" class="ocupado" hidden></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* Importante: en este archivo no usar comentarios con doble barra (Apps Script puede romperlos). */
+
+/* ==================== Estado y utilidades ==================== */
+const S = {
+  vista: 'dashboard', tablas: {}, cat: {}, par: {}, notasPar: {}, hoy: '', idx: {}, limite: 200,
+  opVista: 'kanban', impTab: 'liq', sel: {},
+  f: {
+    dashboard: { periodo: 'anio' }, contactos: {}, operaciones: {}, comisiones: {}, movimientos: {},
+    impuestos: {}, interacciones: { estado: 'abiertas' }
+  }
+};
+const VISTAS = {
+  dashboard: ['Dashboard', 'layout-dashboard'],
+  contactos: ['CRM Contactos', 'users'],
+  operaciones: ['CRM Operaciones', 'kanban'],
+  comisiones: ['Comisiones (Split)', 'percent'],
+  movimientos: ['Movimientos Económicos', 'arrow-left-right'],
+  impuestos: ['Impuestos y Fiscal', 'landmark'],
+  interacciones: ['Interacciones y Configuración', 'message-square']
+};
+const EF = { resta: 'Resta al Neto', suma: 'Suma al Total', info: 'Informativo / A Provisionar' };
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const N = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const T = n => S.tablas[n] || [];
+const fNum = (n, d) => N(n).toLocaleString('es-AR', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d });
+const SIM = { ARS: '$', USD: 'US$', EUR: '€' };
+const plata = (n, m, d) => (N(n) < 0 ? '−' : '') + (SIM[m || 'ARS'] || m) + '\u00a0' + fNum(Math.abs(N(n)), d);
+const pesos0 = n => plata(n, 'ARS', 0);
+const pctT = n => n === '' || n == null ? '—' : N(n).toLocaleString('es-AR', { maximumFractionDigits: 4 }) + '%';
+const fFecha = s => /^\d{4}-\d{2}-\d{2}/.test(s || '') ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) + s.slice(10) : (s || '—');
+const masDias = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const ico = n => '<i data-lucide="' + n + '"></i>';
+const suma = (a, f) => a.reduce((x, y) => x + N(f(y)), 0);
+
+const contacto = id => S.idx.CRM_Contactos && S.idx.CRM_Contactos[id];
+const operacion = id => S.idx.CRM_Operaciones && S.idx.CRM_Operaciones[id];
+const nomCon = id => { const c = contacto(id); return c ? c.Razon_Social_Nombre : (id || ''); };
+const nomOp = id => { const o = operacion(id); return o ? o.Nombre_Operacion : (id || ''); };
+const tcRef = m => m === 'ARS' || !m ? 1 : N(S.par['Tipo_Cambio_' + m + '_ARS_Ref']);
+const aARS = (n, m) => N(n) * tcRef(m);
+const esIngreso = m => /^ingreso/i.test(m.Tipo_Movimiento);
+const esEgreso = m => /^egreso/i.test(m.Tipo_Movimiento);
+const anulado = m => /^anulad/i.test(m.Estado_Pago);
+const tcMov = m => m.Moneda === 'ARS' ? 1 : N(m.Tipo_Cambio_ARS);
+const etapaPerdida = e => /perdid|cancel|descart|caid/.test(norm(e));
+const etapaCerrada = e => etapaPerdida(e) || /ganad|cerrad|cobrad|finaliz|conclu|liquidad/.test(norm(e));
+const opActiva = o => !etapaCerrada(o.Etapa_Pipeline);
+const tareaAbierta = t => !!(t.Fecha_Recordatorio || t.Proximo_Paso) && !/complet|cancel|hech|cerrad/.test(norm(t.Estado_Tarea));
+const esPropio = c => !c.ID_Beneficiario || /propi/.test(norm(c.ID_Beneficiario + ' ' + c.Rol + ' ' + ((contacto(c.ID_Beneficiario) || {}).Tipo_Contacto || '')));
+const fiscalAbierto = l => !/pagad|exent|retenid/.test(norm(l.Estado_Fiscal));
+const sinFactura = t => /^(sin comprobante|recibo)/i.test(t || '');
+
+function porMoneda(lista, monto, moneda) {
+  const r = {};
+  lista.forEach(x => { const m = x[moneda] || 'ARS'; r[m] = (r[m] || 0) + N(monto(x)); });
+  return Object.keys(r).filter(m => Math.abs(r[m]) > 0.004).map(m => plata(r[m], m, 0)).join(' · ') || 'Sin importes';
+}
+function agrupar(lista, clave, valor) {
+  const r = {};
+  lista.forEach(x => { const k = clave(x) || 'Sin asignar'; r[k] = (r[k] || 0) + N(valor(x)); });
+  return r;
+}
+function unicos(tabla, col, base) {
+  const s = new Set(base || []);
+  T(tabla).forEach(x => x[col] && s.add(x[col]));
+  return Array.from(s);
+}
+
+/* ==================== Servidor ==================== */
+let enCurso = 0;
+function api(fn, ...args) {
+  enCurso++;
+  $('#ocupado').hidden = false;
+  return new Promise((ok, mal) => {
+    const fin = () => { if (--enCurso <= 0) { enCurso = 0; $('#ocupado').hidden = true; } };
+    google.script.run
+      .withSuccessHandler(r => {
+        fin();
+        if (!r) return mal(new Error('El servidor no devolvió datos.'));
+        if (!r.ok) { const e = new Error(r.error); e.code = r.code; e.detalle = r.detalle; return mal(e); }
+        if (r.data && r.data.tablas) fusionar(r.data.tablas);
+        ok(r.data);
+      })
+      .withFailureHandler(e => { fin(); mal(new Error('No se pudo conectar con la planilla: ' + (e && e.message || e))); })[fn](...args);
+  });
+}
+const CLAVE = { CRM_Contactos: 'ID_Contacto', CRM_Operaciones: 'ID_Operacion', Comisiones_Split: 'ID_Comision', Impuestos_Config: 'ID_Impuesto', Movimientos_Economicos: 'ID_Movimiento', Movimientos_Impuestos: 'ID_Det_Imp', Interacciones_CRM: 'ID_Interaccion' };
+function fusionar(tablas) {
+  Object.keys(tablas).forEach(n => {
+    S.tablas[n] = tablas[n];
+    S.idx[n] = {};
+    tablas[n].forEach(x => { S.idx[n][x[CLAVE[n]]] = x; });
+  });
+}
+function cargar() {
+  return api('getBootstrapData').then(d => {
+    S.cat = d.catalogos; S.par = d.parametros; S.notasPar = d.notasParametros; S.hoy = d.hoy;
+    render();
+  }).catch(e => {
+    $('#vista').innerHTML = '<div class="panel"><div class="vacio"><p><b>No se pudieron cargar los datos.</b></p><p>' + esc(e.message) +
+      '</p><p><button class="btn" data-a="refrescar">Reintentar</button></p></div></div>';
+  });
+}
+function toast(t, mal) {
+  const d = document.createElement('div');
+  d.className = 'toast' + (mal ? ' mal' : '');
+  d.textContent = t;
+  $('#toasts').replaceChildren(d);
+  setTimeout(() => d.remove(), mal ? 8000 : 3500);
+}
+
+/* ==================== Componentes ==================== */
+function opts(lista, val, vacio) {
+  const l = lista.map(x => Array.isArray(x) ? x : [x, x]);
+  const v = val == null ? '' : String(val);
+  if (v && !l.some(x => String(x[0]) === v)) l.unshift([v, v]);
+  return (vacio != null ? '<option value="">' + esc(vacio) + '</option>' : '') +
+    l.map(x => '<option value="' + esc(x[0]) + '"' + (String(x[0]) === v ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
+}
+const optsCon = tipo => T('CRM_Contactos').filter(c => !tipo || tipo.test(norm(c.Tipo_Contacto))).map(c => [c.ID_Contacto, c.Razon_Social_Nombre + ' (' + c.ID_Contacto + ')']).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+const optsOp = () => T('CRM_Operaciones').slice().reverse().map(o => [o.ID_Operacion, o.ID_Operacion + ' · ' + o.Nombre_Operacion]);
+
+/* campo(etiqueta, nombre, tipo, valor, { cls, req, lista, vacio, hint, attr }) */
+function campo(et, nom, tipo, val, o) {
+  o = o || {};
+  const at = ' name="' + nom + '" class="ctl"' + (o.req ? ' required' : '') + (o.attr ? ' ' + o.attr : '');
+  let c;
+  if (tipo === 'select') c = '<select' + at + '>' + opts(o.lista || [], val, o.vacio) + '</select>';
+  else if (tipo === 'area') c = '<textarea' + at + '>' + esc(val) + '</textarea>';
+  else if (tipo === 'num') c = '<input type="number" step="any" min="0" inputmode="decimal"' + at + ' value="' + esc(val) + '">';
+  else if (tipo === 'lista') c = '<input type="text" list="dl-' + nom + '"' + at + ' value="' + esc(val) + '"><datalist id="dl-' + nom + '">' + (o.lista || []).map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>';
+  else c = '<input type="' + tipo + '"' + at + ' value="' + esc(val) + '">';
+  return '<label class="campo ' + (o.cls || 'c4') + '">' + esc(et) + (o.req ? ' <span class="req">*</span>' : '') + c + (o.hint ? '<span class="hint">' + esc(o.hint) + '</span>' : '') + '</label>';
+}
+function filtro(et, k, tipo, lista) {
+  const v = S.f[S.vista][k] || '';
+  if (tipo === 'busca') return '<label class="l-busca">' + et + '<input type="search" class="ctl busca" data-f="' + k + '" value="' + esc(v) + '"></label>';
+  if (tipo === 'select') return '<label>' + et + '<select class="ctl" data-f="' + k + '">' + opts(lista, v, 'Todos') + '</select></label>';
+  return '<label>' + et + '<input type="' + tipo + '" class="ctl" data-f="' + k + '" value="' + esc(v) + '"></label>';
+}
+const siNo = (nom, val, a) => '<span class="conm" role="group">' + ['Sí', 'No'].map(x => '<button type="button" data-a="' + a + '" data-k="' + nom + '" data-v="' + x + '" aria-pressed="' + (val === x) + '">' + x + '</button>').join('') + '</span>';
+const btnIco = (a, id, icono, txt) => '<button type="button" class="btn-ico" data-a="' + a + '" data-id="' + esc(id) + '" title="' + txt + '" aria-label="' + txt + ' ' + esc(id) + '">' + ico(icono) + '</button>';
+const vacio = (t, a, b) => '<div class="vacio"><p>' + t + '</p>' + (a ? '<p class="mt-3"><button class="btn btn-pri" data-a="' + a + '">' + b + '</button></p>' : '') + '</div>';
+
+function chipEstado(e) {
+  const n = norm(e);
+  const c = /cobrad|pagad|complet|ganad|activ/.test(n) && !/inactiv/.test(n) ? 'ok' : /anulad|perdid|vencid|cancel|inactiv/.test(n) ? 'mal' : /parcial|provision|curso|devengad|factur|negoc/.test(n) ? 'pri' : /pendient|proyect/.test(n) ? 'ojo' : '';
+  return e ? '<span class="chip ' + c + '">' + esc(e) + '</span>' : '';
+}
+function tabla(cab, filas, sinDatos) {
+  if (!filas.length) return sinDatos;
+  const vis = filas.slice(0, S.limite);
+  return '<div class="tabla-w"><table class="t"><thead><tr>' + cab.map(c => '<th' + (c[0] === '#' ? ' class="num"' : '') + '>' + (c[0] === '#' ? c.slice(1) : c) + '</th>').join('') + '</tr></thead><tbody>' + vis.join('') + '</tbody></table></div>' +
+    (filas.length > S.limite ? '<div class="vacio"><button class="btn" data-a="verMas">Mostrar más (' + (filas.length - S.limite) + ' restantes)</button></div>' : '');
+}
+
+/* ---------- Modales ---------- */
+const Modal = { sucio: false, alGuardar: null, foco: null };
+function abrirModal(o) {
+  const m = $('#modal');
+  if (m.hidden) Modal.foco = document.activeElement;
+  Modal.sucio = false;
+  Modal.alGuardar = o.guardar || null;
+  m.innerHTML = '<div class="caja ' + (o.tam || '') + '" role="dialog" aria-modal="true" aria-labelledby="mTit"><header><h2 id="mTit">' + o.titulo + '</h2><button class="btn-ico" data-a="cerrarModal" aria-label="Cerrar">' + ico('x') + '</button></header>' +
+    (o.guardar
+      ? '<form id="fm" novalidate><div class="cont"><div id="fmErr" class="error-f" role="alert" hidden></div>' + o.cuerpo + '</div><footer>' + (o.extra || '') + '<button type="button" class="btn" data-a="cerrarModal">Cancelar</button><button class="btn btn-pri" id="fmOk">' + (o.boton || 'Guardar') + '</button></footer></form>'
+      : '<div class="cont">' + o.cuerpo + '</div>' + (o.pie ? '<footer>' + o.pie + '</footer>' : '')) + '</div>';
+  m.hidden = false;
+  m.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  iconos();
+  const p = $('#fm .ctl:not([readonly])', m) || $('header .btn-ico', m);
+  if (p) p.focus({ preventScroll: true });
+}
+function cerrarModal(forzar) {
+  if (Modal.sucio && forzar !== true) {
+    return confirmar('Descartar cambios', 'Hay datos sin guardar en este formulario.', 'Descartar', true).then(s => { if (s) cerrarModal(true); });
+  }
+  $('#modal').hidden = true;
+  $('#modal').innerHTML = '';
+  document.body.style.overflow = '';
+  Modal.sucio = false; Modal.alGuardar = null; MV = null;
+  if (Modal.foco && document.contains(Modal.foco)) Modal.foco.focus();
+}
+let resolverDlg = null;
+function confirmar(tit, txt, boton, peligro) {
+  const d = $('#dialogo');
+  d.innerHTML = '<div class="caja chica" role="alertdialog" aria-modal="true" aria-labelledby="dTit"><header><h2 id="dTit">' + esc(tit) + '</h2></header><div class="cont">' + esc(txt) + '</div><footer><button class="btn" data-a="dlgNo">Volver</button><button class="btn ' + (peligro ? 'btn-mal' : 'btn-pri') + '" data-a="dlgSi">' + esc(boton) + '</button></footer></div>';
+  d.hidden = false;
+  $('[data-a="dlgNo"]', d).focus();
+  return new Promise(r => { resolverDlg = r; });
+}
+function cerrarDlg(v) { $('#dialogo').hidden = true; if (resolverDlg) { const r = resolverDlg; resolverDlg = null; r(v); } }
+function errorForm(t) {
+  const e = $('#fmErr');
+  if (!e) return toast(t, true);
+  e.textContent = t; e.hidden = false;
+  e.scrollIntoView({ block: 'center' });
+}
+function leerForm(f) {
+  const o = {};
+  $$('[name]', f).forEach(c => { o[c.name] = c.type === 'number' ? (c.value === '' ? '' : Number(c.value)) : c.value.trim(); });
+  return o;
+}
+function enviarForm(f) {
+  if (!Modal.alGuardar) return;
+  const mal = $$('.ctl', f).find(c => !c.checkValidity() && c.offsetParent);
+  if (mal) {
+    const et = mal.closest('label') ? mal.closest('label').childNodes[0].textContent.trim() : 'Un campo';
+    errorForm(et + ': ' + (mal.validity.valueMissing ? 'falta completar.' : 'el valor no es válido.'));
+    mal.focus();
+    return;
+  }
+  const b = $('#fmOk');
+  let p;
+  try { p = Modal.alGuardar(leerForm(f)); } catch (e) { return errorForm(e.message); }
+  b.disabled = true;
+  const txt = b.textContent;
+  b.textContent = 'Guardando…';
+  p.then(m => { cerrarModal(true); render(); toast(m || 'Guardado'); })
+    .catch(e => { if (document.contains(b)) { b.disabled = false; b.textContent = txt; } errorForm(e.message); });
+}
+const guardar = (t, o) => api('guardarRegistro', t, o).then(d => (o[CLAVE[t]] ? 'Cambios guardados en ' : 'Creado ') + d.id);
+function eliminar(t, id, nombre) {
+  confirmar('Eliminar ' + id, 'Se va a eliminar "' + nombre + '". No se puede deshacer desde la app.', 'Eliminar', true).then(s => {
+    if (!s) return;
+    api('eliminarRegistro', t, id).then(() => { render(); toast(id + ' eliminado'); }).catch(e => toast(e.message, true));
+  });
+}
+
+/* ==================== Render general ==================== */
+function iconos() { if (window.lucide) lucide.createIcons(); }
+function render() {
+  $('#menu').innerHTML = Object.keys(VISTAS).map(k => '<button data-a="ir" data-v="' + k + '"' + (S.vista === k ? ' aria-current="page"' : '') + '>' + ico(VISTAS[k][1]) + VISTAS[k][0] + '</button>').join('');
+  $('#titulo').textContent = VISTAS[S.vista][0];
+  $('#tcPie').innerHTML = 'Cambio de referencia<br>USD <b>' + (tcRef('USD') ? fNum(tcRef('USD')) : 'sin cargar') + '</b><br>EUR <b>' + (tcRef('EUR') ? fNum(tcRef('EUR')) : 'sin cargar') + '</b>';
+  const falta = ['USD', 'EUR'].filter(m => !(tcRef(m) > 0) && (m === 'USD' || T('CRM_Operaciones').some(o => o.Moneda_Op === m)));
+  $('#aviso').innerHTML = falta.length ? '<div class="nota">' + ico('triangle-alert') + '<span>Falta el tipo de cambio de ' + falta.join(' y ') + ': los totales en ARS del pipeline no lo incluyen. <button class="enlace" data-a="irParametros">Cargarlo</button></span></div>' : '';
+  V[S.vista]();
+  iconos();
+}
+function renderRes() { const r = $('#res'); if (r) { r.innerHTML = RES[S.vista](); iconos(); } else { render(); } }
+const V = {}, RES = {};
+const coincide = (q, campos) => { const n = norm(q); return !n || n.split(/\s+/).every(p => campos.some(c => norm(c).includes(p))); };
+
+/* ==================== 1. Dashboard ==================== */
+let graficos = [];
+function rangoPeriodo(p) {
+  const y = S.hoy.slice(0, 4), m = S.hoy.slice(0, 7);
+  if (p === 'mes') return [m + '-01', m + '-31'];
+  if (p === 'mesant') { const a = masDias(m + '-01', -1).slice(0, 7); return [a + '-01', a + '-31']; }
+  if (p === 'anio') return [y + '-01-01', y + '-12-31'];
+  if (p === 'anioant') return [(y - 1) + '-01-01', (y - 1) + '-12-31'];
+  return ['', '9999'];
+}
+const jurDe = l => (S.idx.Impuestos_Config[l.ID_Impuesto] || {}).Jurisdiccion || 'Manual / sin jurisdicción';
+const kpi = (et, val, sub, cls) => '<div class="kpi ' + (cls || '') + '"><div class="et">' + et + '</div><div class="val">' + val + '</div><div class="sub">' + (sub || '') + '</div></div>';
+
+V.dashboard = function () {
+  const [d, h] = rangoPeriodo(S.f.dashboard.periodo);
+  const movs = T('Movimientos_Economicos').filter(m => !anulado(m));
+  const per = movs.filter(m => m.Fecha_Operacion >= d && m.Fecha_Operacion <= h);
+  const ing = per.filter(esIngreso), egr = per.filter(esEgreso);
+  const act = T('CRM_Operaciones').filter(opActiva);
+  const enPer = {}; per.forEach(m => { enPer[m.ID_Movimiento] = m; });
+  const lin = T('Movimientos_Impuestos').filter(l => enPer[l.ID_Movimiento] && enPer[l.ID_Movimiento].Aplica_Impuestos === 'Sí');
+  const imp = e => suma(per, m => m[e]);
+  const netoI = suma(ing, m => m.Monto_Neto_ARS), netoE = suma(egr, m => m.Monto_Neto_ARS);
+  const reservar = suma(lin.filter(l => fiscalAbierto(l) && ((l.Efecto_Impuesto === EF.suma && esIngreso(enPer[l.ID_Movimiento])) || l.Efecto_Impuesto === EF.info)), l => l.Monto_Impuesto_ARS);
+  const cobrar = movs.filter(m => esIngreso(m) && N(m.Saldo_Pendiente_Orig) > 0), pagar = movs.filter(m => esEgreso(m) && N(m.Saldo_Pendiente_Orig) > 0);
+  const saldoARS = l => suma(l, m => N(m.Saldo_Pendiente_Orig) * tcMov(m));
+  const comE = suma(act, o => aARS(o.Comision_Propia_Est, o.Moneda_Op));
+
+  $('#vista').innerHTML =
+    '<div class="kpis">' +
+      kpi('Operaciones activas', act.length, T('CRM_Operaciones').length + ' en total') +
+      kpi('Pipeline total', pesos0(suma(act, o => aARS(o.Monto_Total_Op, o.Moneda_Op))), porMoneda(act, o => o.Monto_Total_Op, 'Moneda_Op')) +
+      kpi('Comisiones propias estimadas', pesos0(comE), porMoneda(act, o => o.Comision_Propia_Est, 'Moneda_Op') + '<br>Ponderado por probabilidad: ' + pesos0(suma(act, o => aARS(o.Comision_Propia_Est, o.Moneda_Op) * N(o.Probabilidad_Pct) / 100))) +
+      kpi('Pendiente de cobro', pesos0(saldoARS(cobrar)), porMoneda(cobrar, m => m.Saldo_Pendiente_Orig, 'Moneda') + '<br>Por pagar: ' + pesos0(saldoARS(pagar))) +
+    '</div>' +
+    '<div class="flex items-center justify-between flex-wrap gap-2 mt-5 mb-2"><h2 class="grupo-t" style="margin:0">Resultado del período</h2><div><select class="ctl" data-f="periodo" data-full="1" aria-label="Período" style="width:auto">' +
+      opts([['mes', 'Este mes'], ['mesant', 'Mes anterior'], ['anio', 'Este año'], ['anioant', 'Año anterior'], ['todo', 'Todo el historial']], S.f.dashboard.periodo) + '</select></div></div>' +
+    '<div class="kpis">' +
+      kpi('Resultado neto', pesos0(netoI - netoE), 'A reservar para impuestos: ' + pesos0(reservar) + '<br>Disponible estimado: ' + pesos0(netoI - netoE - reservar), 'dest') +
+      kpi('Ingresos brutos', pesos0(suma(ing, m => m.Monto_Bruto_ARS)), porMoneda(ing, m => m.Monto_Bruto_Orig, 'Moneda')) +
+      kpi('Ingresos netos', pesos0(netoI), porMoneda(ing, m => m.Monto_Neto_Orig, 'Moneda')) +
+      kpi('Egresos', pesos0(netoE), porMoneda(egr, m => m.Monto_Neto_Orig, 'Moneda')) +
+      kpi('Impuestos que restan', pesos0(imp('Imp_Restan_ARS')), 'Retenciones y gastos descontados') +
+      kpi('Impuestos que suman', pesos0(imp('Imp_Suman_ARS')), 'Agregados al total, como el IVA') +
+      kpi('Provisiones', pesos0(imp('Imp_Informativos_ARS')), 'No cambian el neto, se pagan aparte') +
+    '</div>' +
+    '<div class="grid gap-3 mt-5 lg:grid-cols-2">' +
+      panelAlertas() +
+      panelGraf('gFac', 'Facturado y no facturado', 'Monto bruto en ARS') +
+      panelGraf('gEta', 'Pipeline por etapa', 'Operaciones activas, en ARS') +
+      panelGraf('gJur', 'Impuestos por jurisdicción', 'Todos los efectos, en ARS') +
+      panelGraf('gEnt', 'Saldo por entidad o cuenta', 'Cobrado menos pagado en toda la historia, en ARS') +
+    '</div>';
+
+  graficos.forEach(g => g.destroy()); graficos = [];
+  const fac = (l, v) => suma(l.filter(m => (m.Se_Factura === 'Sí') === v), m => m.Monto_Bruto_ARS);
+  grafico('gFac', ['Ingresos', 'Egresos'], [['Facturado', [fac(ing, true), fac(egr, true)], '#0083a3'], ['No facturado', [fac(ing, false), fac(egr, false)], '#d1812a']]);
+  const eta = agrupar(act, o => o.Etapa_Pipeline, o => aARS(o.Monto_Total_Op, o.Moneda_Op));
+  const et = S.cat.Etapas_Pipeline.filter(e => eta[e]).concat(Object.keys(eta).filter(e => eta[e] && !S.cat.Etapas_Pipeline.includes(e)));
+  grafico('gEta', et, [['Monto total', et.map(e => eta[e]), '#0083a3']]);
+  const jur = agrupar(lin, jurDe, l => l.Monto_Impuesto_ARS), jk = Object.keys(jur).filter(k => jur[k]).sort((a, b) => jur[b] - jur[a]);
+  grafico('gJur', jk, [['Impuestos', jk.map(k => jur[k]), '#0083a3']]);
+  const ent = agrupar(movs.filter(m => esIngreso(m) || esEgreso(m)), m => m.Entidad_Cuenta, m => (esIngreso(m) ? 1 : -1) * N(m.Monto_Pagado_Orig) * tcMov(m));
+  const ek = Object.keys(ent).filter(k => Math.abs(ent[k]) > 0.004).sort((a, b) => ent[b] - ent[a]);
+  grafico('gEnt', ek, [['Saldo', ek.map(k => ent[k]), '#0083a3']]);
+};
+const panelGraf = (id, t, s) => '<div class="panel"><header><h2>' + t + '</h2></header><div class="cuerpo"><div class="text-xs mb-2" style="color:var(--tinta2)">' + s + '</div><div id="' + id + '"></div></div></div>';
+function grafico(id, et, series) {
+  const caja = $('#' + id);
+  if (!et.length || series.every(s => s[1].every(v => !v))) { caja.innerHTML = '<div class="vacio">Todavía no hay datos para este gráfico.</div>'; return; }
+  const tab = '<details class="tabla-graf"><summary>Ver valores</summary><table>' + (series.length > 1 ? '<tr><td></td>' + series.map(s => '<td>' + s[0] + '</td>').join('') + '</tr>' : '') +
+    et.map((e, i) => '<tr><td>' + esc(e) + '</td>' + series.map(s => '<td>' + pesos0(s[1][i]) + '</td>').join('') + '</tr>').join('') + '</table></details>';
+  if (!window.Chart) { caja.innerHTML = tab.replace('<details', '<details open'); return; }
+  caja.innerHTML = '<div class="graf" style="height:' + Math.max(170, et.length * (series.length > 1 ? 74 : 40) + 60) + 'px"><canvas role="img" aria-label="Gráfico de barras; los valores están en la tabla debajo"></canvas></div>' + tab;
+  graficos.push(new Chart($('canvas', caja), {
+    type: 'bar',
+    data: { labels: et, datasets: series.map(s => ({ label: s[0], data: s[1], backgroundColor: s[2], borderRadius: 4, maxBarThickness: 22 })) },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false, locale: 'es-AR',
+      interaction: { mode: 'nearest', axis: 'y', intersect: false },
+      plugins: {
+        legend: { display: series.length > 1, position: 'top', align: 'start', labels: { boxWidth: 12, boxHeight: 12, color: '#51646b' } },
+        tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + pesos0(c.parsed.x) } }
+      },
+      scales: {
+        x: { grid: { color: '#edf1f1' }, border: { display: false }, ticks: { color: '#51646b', maxTicksLimit: 5, callback: v => Number(v).toLocaleString('es-AR', { notation: 'compact', maximumFractionDigits: 1 }) } },
+        y: { grid: { display: false }, border: { color: '#c3cfd1' }, ticks: { color: '#14252b' } }
+      }
+    }
+  }));
+}
+function panelAlertas() {
+  const a = [], hoy = S.hoy, lim = masDias(hoy, 7);
+  T('Interacciones_CRM').filter(t => tareaAbierta(t) && t.Fecha_Recordatorio && t.Fecha_Recordatorio <= hoy).forEach(t =>
+    a.push([t.Fecha_Recordatorio, t.Proximo_Paso || t.Resumen, 'Tarea' + (t.ID_Contacto ? ' con ' + nomCon(t.ID_Contacto) : ''), 'editInt', t.ID_Interaccion]));
+  T('CRM_Operaciones').filter(o => opActiva(o) && o.Fecha_Proximo_Paso && o.Fecha_Proximo_Paso <= hoy).forEach(o =>
+    a.push([o.Fecha_Proximo_Paso, o.Proximo_Paso || 'Próximo paso', 'Operación ' + o.Nombre_Operacion, 'editOp', o.ID_Operacion]));
+  T('Movimientos_Economicos').filter(m => !anulado(m) && N(m.Saldo_Pendiente_Orig) > 0 && m.Fecha_Vencimiento && m.Fecha_Vencimiento <= lim).forEach(m =>
+    a.push([m.Fecha_Vencimiento, (esIngreso(m) ? 'Cobrar ' : 'Pagar ') + plata(m.Saldo_Pendiente_Orig, m.Moneda), m.Concepto_Descripcion, 'pagar', m.ID_Movimiento]));
+  a.sort((x, y) => x[0] < y[0] ? -1 : 1);
+  return '<div class="panel lg:col-span-2"><header><h2>Para atender</h2><span class="chip">' + a.length + '</span></header><div class="cuerpo" style="max-height:290px;overflow-y:auto">' +
+    (a.length ? a.map(x => '<div class="fila-l"><span class="chip ' + (x[0] < hoy ? 'mal' : 'ojo') + '">' + (x[0] < hoy ? 'Vencido ' : x[0] === hoy ? 'Hoy ' : 'Vence ') + fFecha(x[0]).slice(0, 5) + '</span><div class="txt"><button class="enlace" data-a="' + x[3] + '" data-id="' + esc(x[4]) + '">' + esc(x[1]) + '</button><small>' + esc(x[2]) + '</small></div></div>').join('')
+      : '<div class="vacio">No hay tareas vencidas ni vencimientos en los próximos 7 días.</div>') + '</div></div>';
+}
+
+/* ==================== 2. Contactos ==================== */
+V.contactos = function () {
+  $('#vista').innerHTML = '<div class="filtros">' + filtro('Buscar', 'q', 'busca') + filtro('Tipo', 'tipo', 'select', S.cat.Tipos_Contacto) +
+    filtro('Relación', 'rel', 'select', unicos('CRM_Contactos', 'Estado_Relacion')) + '<div class="flex-1"></div><button class="btn btn-pri" data-a="nuevoCon">' + ico('user-plus') + 'Nuevo contacto</button></div><div class="panel" id="res">' + RES.contactos() + '</div>';
+};
+RES.contactos = function () {
+  const f = S.f.contactos;
+  const l = T('CRM_Contactos').filter(c => (!f.tipo || c.Tipo_Contacto === f.tipo) && (!f.rel || c.Estado_Relacion === f.rel) &&
+    coincide(f.q, [c.Razon_Social_Nombre, c.Contacto_Principal, c.Email, c.CUIT_TaxID, c.Telefono_WhatsApp, c.Provincia_Ciudad, c.Pais, c.ID_Contacto]));
+  return tabla(['Nombre', 'Tipo', 'Contacto', 'Ubicación', 'Condición fiscal', 'Relación', ''], l.map(c =>
+    '<tr><td><button class="enlace" data-a="verCon" data-id="' + esc(c.ID_Contacto) + '">' + esc(c.Razon_Social_Nombre) + '</button><span class="sec-l">' + esc(c.ID_Contacto) + (c.CUIT_TaxID ? ' · ' + esc(c.CUIT_TaxID) : '') + '</span></td><td>' + esc(c.Tipo_Contacto) +
+    '</td><td>' + esc(c.Contacto_Principal || '—') + '<span class="sec-l">' + esc(c.Email || c.Telefono_WhatsApp) + '</span></td><td>' + esc([c.Provincia_Ciudad, c.Pais].filter(Boolean).join(', ') || '—') + '</td><td>' + esc(c.Condicion_Fiscal || '—') + '</td><td>' + chipEstado(c.Estado_Relacion) +
+    '</td><td class="acc">' + btnIco('editCon', c.ID_Contacto, 'pencil', 'Editar') + btnIco('delCon', c.ID_Contacto, 'trash-2', 'Eliminar') + '</td></tr>'),
+    T('CRM_Contactos').length ? vacio('Ningún contacto coincide con los filtros.') : vacio('Todavía no hay contactos.', 'nuevoCon', 'Crear el primero'));
+};
+function formCon(c) {
+  c = c || { Tipo_Contacto: '', Pais: 'Argentina', Provincia_Ciudad: 'Salta', Fecha_Alta: S.hoy, Estado_Relacion: 'Prospecto' };
+  abrirModal({
+    titulo: c.ID_Contacto ? 'Editar ' + esc(c.ID_Contacto) : 'Nuevo contacto',
+    cuerpo: '<div class="rejilla">' +
+      campo('Razón social o nombre', 'Razon_Social_Nombre', 'text', c.Razon_Social_Nombre, { cls: 'c8', req: 1 }) +
+      campo('Tipo de contacto', 'Tipo_Contacto', 'select', c.Tipo_Contacto, { cls: 'c4 solo', req: 1, lista: S.cat.Tipos_Contacto, vacio: 'Elegir…' }) +
+      campo('Contacto principal', 'Contacto_Principal', 'text', c.Contacto_Principal) + campo('Cargo', 'Cargo', 'text', c.Cargo) +
+      campo('Relación', 'Estado_Relacion', 'lista', c.Estado_Relacion, { lista: unicos('CRM_Contactos', 'Estado_Relacion', ['Prospecto', 'Activo', 'Inactivo']) }) +
+      campo('Email', 'Email', 'email', c.Email, { cls: 'c4 solo' }) + campo('WhatsApp', 'Telefono_WhatsApp', 'tel', c.Telefono_WhatsApp, { hint: 'Con código de país' }) +
+      campo('Origen', 'Origen_Lead', 'lista', c.Origen_Lead, { lista: unicos('CRM_Contactos', 'Origen_Lead') }) +
+      campo('País', 'Pais', 'text', c.Pais) + campo('Provincia o ciudad', 'Provincia_Ciudad', 'text', c.Provincia_Ciudad) + campo('Fecha de alta', 'Fecha_Alta', 'date', c.Fecha_Alta) +
+      campo('Condición fiscal', 'Condicion_Fiscal', 'select', c.Condicion_Fiscal, { lista: S.cat.Condiciones_Fiscales, vacio: 'Sin definir' }) +
+      campo('CUIT o Tax ID', 'CUIT_TaxID', 'text', c.CUIT_TaxID) + campo('Responsable', 'Responsable', 'lista', c.Responsable, { lista: unicos('CRM_Contactos', 'Responsable') }) +
+      campo('Notas', 'Notas', 'area', c.Notas, { cls: 'c12' }) + '</div>',
+    guardar: o => {
+      const cu = o.CUIT_TaxID.replace(/[-\s.]/g, '');
+      if (/^\d{11}$/.test(cu) && norm(o.Pais) === 'argentina' && !cuitOk(cu)) throw new Error('El CUIT no es válido: el dígito verificador no coincide.');
+      return guardar('CRM_Contactos', Object.assign(o, { ID_Contacto: c.ID_Contacto || '' }));
+    }
+  });
+}
+function cuitOk(c) {
+  const p = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  const r = 11 - p.reduce((s, x, i) => s + x * Number(c[i]), 0) % 11;
+  return (r === 11 ? 0 : r === 10 ? 9 : r) === Number(c[10]);
+}
+function verCon(id) {
+  const c = contacto(id);
+  if (!c) return;
+  const ops = T('CRM_Operaciones').filter(o => [o.ID_Proveedor, o.ID_Comprador, o.ID_Partner].includes(id));
+  const ints = T('Interacciones_CRM').filter(i => i.ID_Contacto === id).sort((a, b) => a.Fecha_Hora < b.Fecha_Hora ? 1 : -1);
+  const movs = T('Movimientos_Economicos').filter(m => m.ID_Contacto === id && !anulado(m));
+  const dato = (e, v) => v ? '<div><small>' + e + '</small>' + v + '</div>' : '';
+  const tel = String(c.Telefono_WhatsApp).replace(/\D/g, '');
+  const rol = o => o.ID_Proveedor === id ? 'Proveedor' : o.ID_Comprador === id ? 'Comprador' : 'Partner';
+  abrirModal({
+    titulo: esc(c.Razon_Social_Nombre), 
+    cuerpo: '<div class="datos">' + dato('Tipo', esc(c.Tipo_Contacto)) + dato('Relación', chipEstado(c.Estado_Relacion)) + dato('Contacto', esc([c.Contacto_Principal, c.Cargo].filter(Boolean).join(', '))) +
+      dato('Email', c.Email && '<a class="enlace" target="_blank" href="mailto:' + esc(c.Email) + '">' + esc(c.Email) + '</a>') +
+      dato('WhatsApp', c.Telefono_WhatsApp && (tel.length > 7 ? '<a class="enlace" target="_blank" rel="noopener" href="' + 'https:/' + '/wa.me/' + tel + '">' + esc(c.Telefono_WhatsApp) + '</a>' : esc(c.Telefono_WhatsApp))) +
+      dato('Ubicación', esc([c.Provincia_Ciudad, c.Pais].filter(Boolean).join(', '))) + dato('Condición fiscal', esc(c.Condicion_Fiscal)) + dato('CUIT o Tax ID', esc(c.CUIT_TaxID)) + dato('Responsable', esc(c.Responsable)) + dato('Alta', fFecha(c.Fecha_Alta)) +
+      dato('Saldo por cobrar', movs.some(esIngreso) && esc(porMoneda(movs.filter(esIngreso), m => m.Saldo_Pendiente_Orig, 'Moneda'))) + '</div>' + (c.Notas ? '<p class="mt-3 whitespace-pre-line">' + esc(c.Notas) + '</p>' : '') +
+      '<div class="sec"><h3>Operaciones (' + ops.length + ')</h3>' + (ops.map(o => '<div class="fila-l"><div class="txt"><button class="enlace" data-a="editOp" data-id="' + esc(o.ID_Operacion) + '">' + esc(o.Nombre_Operacion) + '</button><small>' + rol(o) + ' · ' + plata(o.Monto_Total_Op, o.Moneda_Op) + '</small></div>' + chipEstado(o.Etapa_Pipeline) + '</div>').join('') || '<div class="vacio">Sin operaciones vinculadas.</div>') + '</div>' +
+      '<div class="sec"><div class="cab"><h3>Interacciones (' + ints.length + ')</h3><button class="btn btn-ch" data-a="nuevaInt" data-con="' + esc(id) + '">' + ico('plus') + 'Registrar</button></div>' + (ints.map(filaInt).join('') || '<div class="vacio">Sin interacciones registradas.</div>') + '</div>',
+    pie: '<button class="btn" data-a="cerrarModal">Cerrar</button><button class="btn btn-pri" data-a="editCon" data-id="' + esc(id) + '">Editar contacto</button>'
+  });
+}
+
+/* ==================== 3. Operaciones ==================== */
+V.operaciones = function () {
+  $('#vista').innerHTML = '<div class="filtros">' + filtro('Buscar', 'q', 'busca') + filtro('Moneda', 'mon', 'select', S.cat.Monedas) + filtro('Responsable', 'resp', 'select', unicos('CRM_Operaciones', 'Responsable')) +
+    '<span class="conm" role="group" aria-label="Vista"><button data-a="opVista" data-v="kanban" aria-pressed="' + (S.opVista === 'kanban') + '">' + ico('kanban') + 'Kanban</button><button data-a="opVista" data-v="tabla" aria-pressed="' + (S.opVista === 'tabla') + '">' + ico('list') + 'Tabla</button></span>' +
+    '<div class="flex-1"></div><button class="btn btn-pri" data-a="nuevaOp">' + ico('plus') + 'Nueva operación</button></div><div id="res">' + RES.operaciones() + '</div>';
+};
+RES.operaciones = function () {
+  const f = S.f.operaciones;
+  const l = T('CRM_Operaciones').filter(o => (!f.mon || o.Moneda_Op === f.mon) && (!f.resp || o.Responsable === f.resp) &&
+    coincide(f.q, [o.Nombre_Operacion, o.Rubro_Producto, o.ID_Operacion, nomCon(o.ID_Proveedor), nomCon(o.ID_Comprador), nomCon(o.ID_Partner)]));
+  if (!T('CRM_Operaciones').length) return '<div class="panel">' + vacio('Todavía no hay operaciones.', 'nuevaOp', 'Crear la primera') + '</div>';
+  if (S.opVista === 'kanban') {
+    const etapas = S.cat.Etapas_Pipeline.concat(Array.from(new Set(l.map(o => o.Etapa_Pipeline))).filter(e => !S.cat.Etapas_Pipeline.includes(e)));
+    return '<div class="kanban">' + etapas.map(e => {
+      const c = l.filter(o => o.Etapa_Pipeline === e);
+      return '<div class="kcol" data-etapa="' + esc(e) + '"><h3>' + esc(e || 'Sin etapa') + '<span>' + c.length + '</span></h3><div class="text-xs mb-2 mx-0.5" style="color:var(--tinta2)">' + (c.length ? porMoneda(c, o => o.Monto_Total_Op, 'Moneda_Op') : '') + '</div>' +
+        c.map(o => '<div class="kcard" draggable="true" data-id="' + esc(o.ID_Operacion) + '"><button class="enlace" data-a="editOp" data-id="' + esc(o.ID_Operacion) + '">' + esc(o.Nombre_Operacion) + '</button><div class="text-xs mt-1" style="color:var(--tinta2)">' + esc([nomCon(o.ID_Proveedor), nomCon(o.ID_Comprador)].filter(Boolean).join(' → ') || o.ID_Operacion) +
+          '</div><div class="mt-1.5 text-[13px]"><b>' + plata(o.Monto_Total_Op, o.Moneda_Op, 0) + '</b><br>Mi comisión: ' + plata(o.Comision_Propia_Est, o.Moneda_Op) + (o.Probabilidad_Pct !== '' ? ' · ' + pctT(o.Probabilidad_Pct) : '') + '</div>' +
+          (o.Fecha_Proximo_Paso && opActiva(o) ? '<div class="mt-1.5"><span class="chip ' + (o.Fecha_Proximo_Paso < S.hoy ? 'mal' : 'ojo') + '">' + fFecha(o.Fecha_Proximo_Paso).slice(0, 5) + '</span> <span class="text-xs">' + esc(o.Proximo_Paso) + '</span></div>' : '') +
+          '<div class="flex gap-1 items-end"><select class="ctl" data-etapa-de="' + esc(o.ID_Operacion) + '" aria-label="Etapa de ' + esc(o.Nombre_Operacion) + '">' + opts(S.cat.Etapas_Pipeline, o.Etapa_Pipeline) + '</select>' + btnIco('comDesdeOp', o.ID_Operacion, 'banknote', 'Registrar movimiento de comisión') + '</div></div>').join('') + '</div>';
+    }).join('') + '</div>';
+  }
+  return '<div class="panel">' + tabla(['Operación', 'Partes', 'Etapa', '#Total', '#% com.', '#Mi comisión', 'Cierre', ''], l.slice().reverse().map(o =>
+    '<tr><td><button class="enlace" data-a="editOp" data-id="' + esc(o.ID_Operacion) + '">' + esc(o.Nombre_Operacion) + '</button><span class="sec-l">' + esc(o.ID_Operacion) + (o.Rubro_Producto ? ' · ' + esc(o.Rubro_Producto) : '') + '</span></td><td>' + esc(nomCon(o.ID_Proveedor) || '—') + '<span class="sec-l">' + esc(nomCon(o.ID_Comprador)) + '</span></td><td>' + chipEstado(o.Etapa_Pipeline) + '<span class="sec-l">' + pctT(o.Probabilidad_Pct) + '</span></td><td class="num">' + plata(o.Monto_Total_Op, o.Moneda_Op) +
+    '</td><td class="num">' + pctT(o.Pct_Comision_Total) + '</td><td class="num">' + plata(o.Comision_Propia_Est, o.Moneda_Op) + '</td><td>' + fFecha(o.Fecha_Cierre_Est) + '</td><td class="acc">' + btnIco('comDesdeOp', o.ID_Operacion, 'banknote', 'Registrar movimiento de comisión') + btnIco('editOp', o.ID_Operacion, 'pencil', 'Editar') + btnIco('delOp', o.ID_Operacion, 'trash-2', 'Eliminar') + '</td></tr>'), vacio('Ninguna operación coincide con los filtros.')) + '</div>';
+};
+function cambiarEtapa(id, etapa) {
+  const o = operacion(id);
+  if (!o || o.Etapa_Pipeline === etapa) return;
+  const antes = o.Etapa_Pipeline;
+  o.Etapa_Pipeline = etapa;
+  renderRes();
+  api('guardarRegistro', 'CRM_Operaciones', { ID_Operacion: id, Etapa_Pipeline: etapa }).then(() => { renderRes(); toast(id + ' pasó a ' + etapa); })
+    .catch(e => { const x = operacion(id); if (x) x.Etapa_Pipeline = antes; renderRes(); toast(e.message, true); });
+}
+function formOp(o) {
+  o = o || { Fecha_Creacion: S.hoy, Etapa_Pipeline: S.cat.Etapas_Pipeline[0], Moneda_Op: 'USD', Pct_Split_Propio: 100, Se_Factura_Previsto: 'Sí', Aplica_Impuestos_Previsto: 'Sí' };
+  const contactos = optsCon();
+  const etapa = o.Etapa_Pipeline;
+  abrirModal({
+    titulo: o.ID_Operacion ? 'Editar ' + esc(o.ID_Operacion) : 'Nueva operación', tam: 'ancha',
+    extra: o.ID_Operacion ? '<button type="button" class="btn mr-auto" data-a="comDesdeOp" data-id="' + esc(o.ID_Operacion) + '">' + ico('banknote') + 'Registrar movimiento de comisión</button>' : '',
+    cuerpo: '<div class="rejilla">' + campo('Nombre de la operación', 'Nombre_Operacion', 'text', o.Nombre_Operacion, { cls: 'c6 solo', req: 1 }) + campo('Rubro o producto', 'Rubro_Producto', 'lista', o.Rubro_Producto, { cls: 'c3', lista: unicos('CRM_Operaciones', 'Rubro_Producto') }) + campo('Fecha de creación', 'Fecha_Creacion', 'date', o.Fecha_Creacion, { cls: 'c3' }) +
+      campo('Proveedor', 'ID_Proveedor', 'select', o.ID_Proveedor, { cls: 'c4 solo', lista: contactos, vacio: 'Sin asignar' }) + campo('Comprador', 'ID_Comprador', 'select', o.ID_Comprador, { cls: 'c4 solo', lista: contactos, vacio: 'Sin asignar' }) + campo('Partner', 'ID_Partner', 'select', o.ID_Partner, { cls: 'c4 solo', lista: contactos, vacio: 'Sin partner' }) +
+      campo('Etapa', 'Etapa_Pipeline', 'select', etapa, { req: 1, lista: S.cat.Etapas_Pipeline }) + campo('Probabilidad %', 'Probabilidad_Pct', 'num', o.Probabilidad_Pct, { attr: 'max="100"' }) + campo('Cierre estimado', 'Fecha_Cierre_Est', 'date', o.Fecha_Cierre_Est) + '</div>' +
+      '<div class="sec"><div class="cab"><h3>Montos y comisión</h3></div><div class="rejilla">' + campo('Volumen', 'Volumen_Cantidad', 'num', o.Volumen_Cantidad, { cls: 'c3' }) + campo('Unidad', 'Unidad', 'lista', o.Unidad, { cls: 'c3', lista: unicos('CRM_Operaciones', 'Unidad', ['Tn', 'Kg', 'Unidad', 'Bulto', 'Contenedor']) }) + campo('Precio unitario', 'Precio_Unitario', 'num', o.Precio_Unitario, { cls: 'c3' }) + campo('Moneda', 'Moneda_Op', 'select', o.Moneda_Op, { cls: 'c3', req: 1, lista: S.cat.Monedas }) +
+      campo('% de comisión total', 'Pct_Comision_Total', 'num', o.Pct_Comision_Total, { cls: 'c6', attr: 'max="100"', hint: 'Ejemplo: 3,6 para 3,6%' }) + campo('% de split propio', 'Pct_Split_Propio', 'num', o.Pct_Split_Propio, { cls: 'c6', attr: 'max="100"', hint: 'Tu parte de la comisión total' }) + '<div class="c12 calc" id="opCalc"></div></div></div>' +
+      '<div class="sec"><div class="cab"><h3>Facturación prevista</h3></div><div class="rejilla">' + campo('Se factura', 'Se_Factura_Previsto', 'select', o.Se_Factura_Previsto, { cls: 'c3', lista: S.cat.Si_No_Parcial, vacio: 'Sin definir' }) + campo('Comprobante', 'Tipo_Comprobante_Previsto', 'select', o.Tipo_Comprobante_Previsto, { cls: 'c3', lista: S.cat.Tipos_Comprobante, vacio: 'Sin definir' }) + campo('Aplica impuestos', 'Aplica_Impuestos_Previsto', 'select', o.Aplica_Impuestos_Previsto, { cls: 'c3', lista: S.cat.Si_No, vacio: 'Sin definir' }) + campo('Cuenta de cobro', 'Entidad_Cobro', 'select', o.Entidad_Cobro, { cls: 'c3', lista: S.cat.Entidades_Cuenta, vacio: 'Sin definir' }) + '</div></div>' +
+      '<div class="sec"><div class="cab"><h3>Seguimiento</h3></div><div class="rejilla">' + campo('Próximo paso', 'Proximo_Paso', 'text', o.Proximo_Paso, { cls: 'c6 solo' }) + campo('Fecha', 'Fecha_Proximo_Paso', 'date', o.Fecha_Proximo_Paso, { cls: 'c3' }) + campo('Responsable', 'Responsable', 'lista', o.Responsable, { cls: 'c3', lista: unicos('CRM_Operaciones', 'Responsable') }) + campo('Notas', 'Notas', 'area', o.Notas, { cls: 'c12' }) + '</div></div>',
+    guardar: d => guardar('CRM_Operaciones', Object.assign(d, { ID_Operacion: o.ID_Operacion || '' }))
+  });
+  const calc = () => {
+    const d = leerForm($('#fm')), t = r2(N(d.Volumen_Cantidad) * N(d.Precio_Unitario)), b = r2(t * N(d.Pct_Comision_Total) / 100), p = r2(b * N(d.Pct_Split_Propio) / 100), m = d.Moneda_Op;
+    $('#opCalc').innerHTML = '<div>Total de la operación<b>' + plata(t, m) + '</b></div><div>Comisión bruta<b>' + plata(b, m) + '</b></div><div>Mi comisión<b>' + plata(p, m) + '</b>' + (m !== 'ARS' && tcRef(m) ? '<small>' + plata(p * tcRef(m)) + '</small>' : '') + '</div>';
+  };
+  $('#fm').addEventListener('input', calc);
+  calc();
+}
+
+/* ==================== 4. Comisiones ==================== */
+V.comisiones = function () {
+  $('#vista').innerHTML = '<div class="filtros">' + filtro('Buscar', 'q', 'busca') + filtro('Facturación', 'fac', 'select', [['Sí', 'Facturada'], ['No', 'No facturada']]) + filtro('Beneficiario', 'ben', 'select', [['p', 'Propio'], ['x', 'Partner']]) + filtro('Estado', 'est', 'select', S.cat.Estados_Comision) +
+    '<div class="flex-1"></div><button class="btn btn-pri" data-a="nuevaCom">' + ico('plus') + 'Nuevo split</button></div><div class="panel" id="res">' + RES.comisiones() + '</div>';
+};
+RES.comisiones = function () {
+  const f = S.f.comisiones;
+  const l = T('Comisiones_Split').filter(c => (!f.fac || (c.Se_Factura === 'Sí') === (f.fac === 'Sí')) && (!f.ben || esPropio(c) === (f.ben === 'p')) && (!f.est || c.Estado_Comision === f.est) &&
+    coincide(f.q, [c.ID_Comision, c.ID_Operacion, nomOp(c.ID_Operacion), nomCon(c.ID_Beneficiario), c.Rol]));
+  const tira = l.length ? '<div class="tira"><span>Propias <b>' + porMoneda(l.filter(esPropio), c => c.Monto_Comision_Orig, 'Moneda') + '</b></span><span>Partners <b>' + porMoneda(l.filter(c => !esPropio(c)), c => c.Monto_Comision_Orig, 'Moneda') + '</b></span></div>' : '';
+  return tira + tabla(['Operación', 'Beneficiario', '#% op.', '#% split', '#Comisión', 'Factura', 'Estado', 'Pago est.', 'Movimiento', ''], l.slice().reverse().map(c =>
+    '<tr><td>' + esc(nomOp(c.ID_Operacion)) + '<span class="sec-l">' + esc(c.ID_Comision + ' · ' + c.ID_Operacion) + '</span></td><td>' + esc(esPropio(c) && !contacto(c.ID_Beneficiario) ? 'Propio' : nomCon(c.ID_Beneficiario)) + '<span class="sec-l">' + esc(c.Rol) + '</span></td><td class="num">' + pctT(c.Pct_Comision_Sobre_Op) + '</td><td class="num">' + pctT(c.Pct_Participacion_Split) + '</td><td class="num">' + plata(c.Monto_Comision_Orig, c.Moneda) + '</td><td>' + esc(c.Se_Factura || '—') + '</td><td>' + chipEstado(c.Estado_Comision) + '</td><td>' + fFecha(c.Fecha_Pago_Est) + '</td><td>' +
+    (c.ID_Movimiento_Link ? '<button class="enlace" data-a="editMov" data-id="' + esc(c.ID_Movimiento_Link) + '">' + esc(c.ID_Movimiento_Link) + '</button>' : '<button class="btn btn-ch" data-a="movDesdeCom" data-id="' + esc(c.ID_Comision) + '">Registrar</button>') + '</td><td class="acc">' + btnIco('editCom', c.ID_Comision, 'pencil', 'Editar') + btnIco('delCom', c.ID_Comision, 'trash-2', 'Eliminar') + '</td></tr>'),
+    T('Comisiones_Split').length ? vacio('Ninguna comisión coincide con los filtros.') : vacio('Todavía no hay comisiones repartidas.', 'nuevaCom', 'Crear la primera'));
+};
+function formCom(c) {
+  c = c || { ID_Beneficiario: 'PROPIO', Rol: 'Broker Propio', Estado_Comision: S.cat.Estados_Comision[0], Se_Factura: 'Sí', Moneda: 'USD' };
+  abrirModal({
+    titulo: c.ID_Comision ? 'Editar ' + esc(c.ID_Comision) : 'Nuevo split de comisión',
+    cuerpo: '<div class="rejilla">' + campo('Operación', 'ID_Operacion', 'select', c.ID_Operacion, { cls: 'c12', req: 1, lista: optsOp(), vacio: 'Elegir…' }) +
+      campo('Beneficiario', 'ID_Beneficiario', 'select', c.ID_Beneficiario, { cls: 'c6 solo', req: 1, lista: [['PROPIO', 'Yo (propio)']].concat(optsCon()) }) + campo('Rol', 'Rol', 'lista', c.Rol, { cls: 'c6 solo', lista: unicos('Comisiones_Split', 'Rol', ['Broker Propio', 'Partner', 'Referidor']) }) +
+      campo('Base de la operación', 'Base_Operacion_Orig', 'num', c.Base_Operacion_Orig, { cls: 'c6', req: 1 }) + campo('Moneda', 'Moneda', 'select', c.Moneda, { cls: 'c6', req: 1, lista: S.cat.Monedas }) +
+      campo('% de comisión sobre la operación', 'Pct_Comision_Sobre_Op', 'num', c.Pct_Comision_Sobre_Op, { cls: 'c6', req: 1, attr: 'max="100"' }) + campo('% de participación en el split', 'Pct_Participacion_Split', 'num', c.Pct_Participacion_Split, { cls: 'c6', req: 1, attr: 'max="100"' }) + '<div class="c12 calc" id="comCalc"></div>' +
+      campo('Estado', 'Estado_Comision', 'select', c.Estado_Comision, { req: 1, lista: S.cat.Estados_Comision }) + campo('Se factura', 'Se_Factura', 'select', c.Se_Factura, { lista: S.cat.Si_No }) + campo('Pago estimado', 'Fecha_Pago_Est', 'date', c.Fecha_Pago_Est) +
+      campo('Movimiento vinculado', 'ID_Movimiento_Link', 'select', c.ID_Movimiento_Link, { cls: 'c12', vacio: 'Ninguno', lista: T('Movimientos_Economicos').slice().reverse().map(m => [m.ID_Movimiento, m.ID_Movimiento + ' · ' + m.Concepto_Descripcion]) }) + campo('Notas', 'Notas', 'area', c.Notas, { cls: 'c12' }) + '</div>',
+    guardar: o => guardar('Comisiones_Split', Object.assign(o, { ID_Comision: c.ID_Comision || '' }))
+  });
+  const f = $('#fm');
+  const calc = () => {
+    const d = leerForm(f);
+    const otros = suma(T('Comisiones_Split').filter(x => d.ID_Operacion && x.ID_Operacion === d.ID_Operacion && x.ID_Comision !== c.ID_Comision), x => x.Pct_Participacion_Split);
+    const tot = otros + N(d.Pct_Participacion_Split);
+    $('#comCalc').innerHTML = '<div>Comisión<b>' + plata(r2(N(d.Base_Operacion_Orig) * N(d.Pct_Comision_Sobre_Op) * N(d.Pct_Participacion_Split) / 1e4), d.Moneda) + '</b></div><div>Repartido en la operación<b class="' + (tot > 100.001 ? 'neg' : '') + '">' + pctT(r2(tot)) + '</b>' + (tot > 100.001 ? '<small class="neg">Supera el 100%</small>' : '') + '</div>';
+  };
+  f.addEventListener('input', calc);
+  f.addEventListener('change', e => {
+    if (e.target.name === 'ID_Operacion' || e.target.name === 'ID_Beneficiario') {
+      const o = operacion(f.elements.ID_Operacion.value), propio = f.elements.ID_Beneficiario.value === 'PROPIO';
+      if (o) {
+        if (e.target.name === 'ID_Operacion') { f.elements.Base_Operacion_Orig.value = o.Monto_Total_Op; f.elements.Moneda.value = o.Moneda_Op; f.elements.Pct_Comision_Sobre_Op.value = o.Pct_Comision_Total; }
+        if (o.Pct_Split_Propio !== '') f.elements.Pct_Participacion_Split.value = propio ? o.Pct_Split_Propio : r2(100 - N(o.Pct_Split_Propio));
+      }
+      if (e.target.name === 'ID_Beneficiario') f.elements.Rol.value = propio ? 'Broker Propio' : 'Partner';
+    }
+    calc();
+  });
+  calc();
+}
+
+/* ==================== 5. Movimientos ==================== */
+V.movimientos = function () {
+  $('#vista').innerHTML = '<div class="filtros">' + filtro('Buscar', 'q', 'busca') + filtro('Desde', 'd', 'date') + filtro('Hasta', 'h', 'date') + filtro('Tipo', 'tipo', 'select', S.cat.Tipos_Movimiento) + filtro('Se factura', 'fac', 'select', S.cat.Si_No) + filtro('Impuestos', 'imp', 'select', S.cat.Si_No) +
+    filtro('Cuenta', 'ent', 'select', S.cat.Entidades_Cuenta) + filtro('Moneda', 'mon', 'select', S.cat.Monedas) + filtro('Estado', 'est', 'select', S.cat.Estados_Pago) +
+    '<button class="btn" data-a="limpiar">Limpiar</button><div class="flex-1"></div><button class="btn" data-a="csvMov">' + ico('download') + 'Exportar CSV</button></div><div class="panel" id="res">' + RES.movimientos() + '</div>';
+};
+function movsFiltrados() {
+  const f = S.f.movimientos;
+  return T('Movimientos_Economicos').filter(m => (!f.d || m.Fecha_Operacion >= f.d) && (!f.h || m.Fecha_Operacion <= f.h) && (!f.tipo || m.Tipo_Movimiento === f.tipo) && (!f.fac || m.Se_Factura === f.fac) && (!f.imp || m.Aplica_Impuestos === f.imp) &&
+    (!f.ent || m.Entidad_Cuenta === f.ent) && (!f.mon || m.Moneda === f.mon) && (!f.est || m.Estado_Pago === f.est) && coincide(f.q, [m.ID_Movimiento, m.Concepto_Descripcion, nomCon(m.ID_Contacto), nomOp(m.ID_Operacion), m.Nro_Comprobante, m.Categoria]))
+    .sort((a, b) => a.Fecha_Operacion === b.Fecha_Operacion ? (a.ID_Movimiento < b.ID_Movimiento ? 1 : -1) : a.Fecha_Operacion < b.Fecha_Operacion ? 1 : -1);
+}
+RES.movimientos = function () {
+  const l = movsFiltrados(), v = l.filter(m => !anulado(m)), i = suma(v.filter(esIngreso), m => m.Monto_Neto_ARS), e = suma(v.filter(esEgreso), m => m.Monto_Neto_ARS);
+  return (l.length ? '<div class="tira"><span>' + l.length + ' movimientos</span><span>Ingresos netos <b>' + plata(i) + '</b></span><span>Egresos <b>' + plata(e) + '</b></span><span>Resultado <b>' + plata(i - e) + '</b></span></div>' : '') +
+    tabla(['Fecha', 'Concepto', 'Tipo', '#Bruto', '#Neto', '#Saldo', 'Comprobante', 'Estado', ''], l.map(m => {
+      const venc = m.Fecha_Vencimiento && m.Fecha_Vencimiento < S.hoy && N(m.Saldo_Pendiente_Orig) > 0;
+      return '<tr><td class="whitespace-nowrap">' + fFecha(m.Fecha_Operacion) + (m.Fecha_Vencimiento ? '<span class="sec-l ' + (venc ? 'neg' : '') + '">' + (venc ? 'Venció ' : 'Vence ') + fFecha(m.Fecha_Vencimiento).slice(0, 5) + '</span>' : '') + '</td><td><button class="enlace" data-a="editMov" data-id="' + esc(m.ID_Movimiento) + '">' + esc(m.Concepto_Descripcion) + '</button><span class="sec-l">' + esc([m.ID_Movimiento, nomCon(m.ID_Contacto), m.Entidad_Cuenta].filter(Boolean).join(' · ')) + '</span></td><td><span class="' + (esIngreso(m) ? 'pos' : 'neg') + '">' + esc(m.Tipo_Movimiento) + '</span></td><td class="num">' + plata(m.Monto_Bruto_Orig, m.Moneda) + (m.Moneda !== 'ARS' ? '<span class="sec-l">' + plata(m.Monto_Bruto_ARS) + '</span>' : '') +
+        '</td><td class="num">' + plata(m.Monto_Neto_Orig, m.Moneda) + (m.Moneda !== 'ARS' ? '<span class="sec-l">' + plata(m.Monto_Neto_ARS) + '</span>' : '') + '</td><td class="num">' + plata(m.Saldo_Pendiente_Orig, m.Moneda) + '</td><td>' + esc(m.Tipo_Comprobante || '—') + '<span class="sec-l">' + esc(m.Nro_Comprobante) + (m.Aplica_Impuestos === 'Sí' ? ' Con impuestos' : '') + '</span></td><td>' + chipEstado(m.Estado_Pago) + '</td><td class="acc">' +
+        (N(m.Saldo_Pendiente_Orig) > 0 && !anulado(m) ? btnIco('pagar', m.ID_Movimiento, 'hand-coins', esIngreso(m) ? 'Registrar cobro' : 'Registrar pago') : '') + btnIco('editMov', m.ID_Movimiento, 'pencil', 'Editar') + btnIco('delMov', m.ID_Movimiento, 'trash-2', 'Eliminar') + '</td></tr>';
+    }), T('Movimientos_Economicos').length ? vacio('Ningún movimiento coincide con los filtros.') : vacio('Todavía no hay movimientos.', 'nuevoMov', 'Registrar el primero'));
+};
+
+/* ---------- Reglas de sugerencia de impuestos ---------- */
+function comprobanteAfectado(regla, comp) {
+  const r = norm(regla), c = norm(comp);
+  if (!r || /^(todos|todas|cualquiera|indistinto|n\/a|-)/.test(r)) return true;
+  const letra = (c.match(/^factura ([a-z])$/) || [])[1];
+  return r.split(/[,;|\n]+/).some(t => {
+    t = t.trim();
+    if (t === c) return true;
+    const g = t.match(/^facturas? ([a-z](?:\s*(?:\/|y|-)\s*[a-z])*)$/);
+    if (g && letra) return g[1].split(/\s*(?:\/|y|-)\s*/).includes(letra);
+    if (letra && /^[a-z]$/.test(t)) return t === letra;
+    return t.includes('/') && t.split('/').some(x => x.trim() === c);
+  });
+}
+function impuestoCorresponde(i, m) {
+  if (i.Activo !== 'Sí') return false;
+  if (norm(i.Aplica_Si_Factura) === 'si' && m.Se_Factura !== 'Sí') return false;
+  if (!comprobanteAfectado(i.Comprobantes_Afectados, m.Tipo_Comprobante)) return false;
+  if (norm(i.Jurisdiccion) === 'exterior' && m.Moneda === 'ARS') return false;
+  if (N(i.Monto_Fijo) > 0 && i.Moneda_Fijo && i.Moneda_Fijo !== 'ARS' && i.Moneda_Fijo !== m.Moneda) return false;
+  return true;
+}
+
+/* ---------- Formulario ---------- */
+let MV = null;
+let seqL = 0;
+function lineaDesdeConfig(i, auto) {
+  return { k: ++seqL, on: true, auto: !!auto, baseMan: false, cfg: i, ID_Det_Imp: '', ID_Impuesto: i.ID_Impuesto, Nombre_Impuesto_Snapshot: i.Nombre_Impuesto, Alicuota_Aplicada_Pct: N(i.Alicuota_Pct), fijoOrig: N(i.Monto_Fijo), monFijo: i.Moneda_Fijo || 'ARS', Monto_Fijo_ARS: 0, fijoMan: false, Base_Calculo_ARS: 0, Efecto_Impuesto: i.Efecto_Impuesto, Estado_Fiscal: 'Pendiente', Periodo_Fiscal: '', Fecha_Pago_Impuesto: '', Notas: '' };
+}
+function formMov(m, extra) {
+  extra = extra || {};
+  const base = { Fecha_Operacion: S.hoy, Fecha_Vencimiento: '', Tipo_Movimiento: 'Ingreso', Categoria: '', Moneda: 'ARS', Es_Comision: 'No', Se_Factura: 'No', Aplica_Impuestos: 'No', Tipo_Comprobante: 'Sin Comprobante', Estado_Pago: 'Pendiente', Monto_Pagado_Orig: 0 };
+  m = Object.assign(base, m || {});
+  if (!(N(m.Tipo_Cambio_ARS) > 0)) m.Tipo_Cambio_ARS = tcRef(m.Moneda) || '';
+  MV = { m: m, vincular: extra.vincular || '', lineas: [], tcMan: !!m.ID_Movimiento, alcance: extra.alcance || 'mio' };
+  if (m.ID_Movimiento) {
+    MV.lineas = T('Movimientos_Impuestos').filter(l => l.ID_Movimiento === m.ID_Movimiento).map(l => Object.assign({ k: ++seqL, on: true, auto: false, baseMan: true, fijoMan: true, cfg: S.idx.Impuestos_Config[l.ID_Impuesto] || null }, l));
+    MV.revisarBases = true;
+  }
+  const lista = optsOp();
+  abrirModal({
+    titulo: m.ID_Movimiento ? 'Editar ' + esc(m.ID_Movimiento) : 'Nuevo movimiento', tam: 'ancha',
+    cuerpo: (extra.aviso ? '<div class="nota">' + ico('triangle-alert') + '<span>' + esc(extra.aviso) + '</span></div>' : '') +
+      '<div class="rejilla">' + campo('Tipo', 'Tipo_Movimiento', 'select', m.Tipo_Movimiento, { cls: 'c3', req: 1, lista: S.cat.Tipos_Movimiento }) + campo('Fecha de operación', 'Fecha_Operacion', 'date', m.Fecha_Operacion, { cls: 'c3', req: 1 }) + campo('Vencimiento', 'Fecha_Vencimiento', 'date', m.Fecha_Vencimiento, { cls: 'c3' }) + campo('Categoría', 'Categoria', 'select', m.Categoria, { cls: 'c3', lista: S.cat.Categorias_Movimiento, vacio: 'Sin categoría' }) +
+      campo('Concepto', 'Concepto_Descripcion', 'text', m.Concepto_Descripcion, { cls: 'c12', req: 1 }) + campo('Operación', 'ID_Operacion', 'select', m.ID_Operacion, { cls: 'c6 solo', lista: lista, vacio: 'Sin operación' }) + campo('Contacto', 'ID_Contacto', 'select', m.ID_Contacto, { cls: 'c6 solo', lista: optsCon(), vacio: 'Sin contacto' }) + '</div>' +
+      '<div class="sec"><div class="cab"><h3>¿Es comisión?</h3><span id="tEs"></span></div><div class="rejilla" id="bCom"><div class="c12" id="bAlc"></div>' + campo('Base de cálculo', 'Base_Calculo_Comision', 'num', m.Base_Calculo_Comision, { cls: 'c6', hint: 'En la moneda del movimiento' }) + campo('% de comisión', 'Pct_Comision_Aplicado', 'num', m.Pct_Comision_Aplicado, { cls: 'c6', attr: 'max="100"' }) + '</div></div>' +
+      '<div class="sec"><div class="cab"><h3>Monto y moneda</h3></div><div class="rejilla">' + campo('Moneda', 'Moneda', 'select', m.Moneda, { cls: 'c3', req: 1, lista: S.cat.Monedas }) + campo('Tipo de cambio a ARS', 'Tipo_Cambio_ARS', 'num', m.Tipo_Cambio_ARS, { cls: 'c3', req: 1 }) + campo('Monto bruto', 'Monto_Bruto_Orig', 'num', m.Monto_Bruto_Orig, { cls: 'c3', req: 1, hint: 'Sin IVA' }) + campo('Cuenta', 'Entidad_Cuenta', 'select', m.Entidad_Cuenta, { cls: 'c3', lista: S.cat.Entidades_Cuenta, vacio: 'Sin definir' }) + '</div></div>' +
+      '<div class="sec"><div class="cab"><h3>¿Se factura?</h3><span id="tSe"></span></div><div class="rejilla"><label class="campo c6">Comprobante<select name="Tipo_Comprobante" class="ctl"></select></label>' + campo('Número de comprobante', 'Nro_Comprobante', 'text', m.Nro_Comprobante, { cls: 'c6' }) + '</div></div>' +
+      '<div class="sec"><div class="cab"><h3>¿Aplica impuestos?</h3><span id="tAp"></span></div><div id="bImp"></div></div>' +
+      '<div class="sec"><div class="cab"><h3>Vista previa</h3></div><div class="calc" id="prev"></div></div>' +
+      '<div class="sec"><div class="cab"><h3>Cobro o pago</h3></div><div class="rejilla">' + campo('Estado', 'Estado_Pago', 'select', m.Estado_Pago, { cls: 'c6', req: 1, lista: S.cat.Estados_Pago }) + campo('Monto cobrado o pagado', 'Monto_Pagado_Orig', 'num', m.Monto_Pagado_Orig, { cls: 'c6', hint: 'En la moneda del movimiento' }) + campo('Notas', 'Notas', 'area', m.Notas, { cls: 'c12' }) + '</div></div>',
+    guardar: guardarMov
+  });
+  const f = $('#fm');
+  f.addEventListener('input', e => alEditarMov(e, f));
+  f.addEventListener('change', e => alCambiarMov(e, f));
+  pintarMov();
+  if (m.Aplica_Impuestos === 'Sí' && !m.ID_Movimiento) sugerir();
+  recalc();
+  if (MV.revisarBases) {
+    /* Si la base guardada coincide con la automática, sigue al monto cuando se edita. */
+    const c = MV.calc;
+    MV.lineas.forEach(l => { l.baseMan = Math.abs(N(l.Base_Calculo_ARS) - baseAuto(l, c)) > 0.011; });
+    recalc();
+  }
+}
+const campoM = n => $('#fm').elements[n];
+function pintarMov() {
+  const m = MV.m;
+  $('#tEs').innerHTML = siNo('Es_Comision', m.Es_Comision, 'togMov');
+  $('#tSe').innerHTML = siNo('Se_Factura', m.Se_Factura, 'togMov');
+  $('#tAp').innerHTML = siNo('Aplica_Impuestos', m.Aplica_Impuestos, 'togMov');
+  $('#bCom').hidden = m.Es_Comision !== 'Sí';
+  const br = campoM('Monto_Bruto_Orig');
+  br.readOnly = m.Es_Comision === 'Sí';
+  const tc = campoM('Tipo_Cambio_ARS');
+  tc.readOnly = campoM('Moneda').value === 'ARS';
+  if (tc.readOnly) tc.value = 1;
+  const l = S.cat.Tipos_Comprobante.filter(t => sinFactura(t) === (m.Se_Factura !== 'Sí'));
+  const s = campoM('Tipo_Comprobante'), act = s.value || m.Tipo_Comprobante;
+  s.innerHTML = l.map(t => '<option>' + esc(t) + '</option>').join('');
+  s.value = l.includes(act) ? act : (m.Se_Factura === 'Sí' ? (campoM('Moneda').value !== 'ARS' && l.includes('Factura E') ? 'Factura E' : l[0]) : (l.includes('Sin Comprobante') ? 'Sin Comprobante' : l[0]));
+  const nro = campoM('Nro_Comprobante');
+  nro.disabled = /^sin comprobante/i.test(s.value);
+  if (nro.disabled) nro.value = '';
+  pintarAlcance();
+  pintarLineas();
+}
+function pintarAlcance() {
+  const o = operacion(campoM('ID_Operacion').value), c = $('#bAlc');
+  if (!o || MV.vincular || MV.m.ID_Movimiento || o.Pct_Split_Propio === '' || N(o.Pct_Split_Propio) === 100) { c.innerHTML = ''; return; }
+  c.innerHTML = '<span class="conm" role="group" aria-label="Qué parte de la comisión registrar">' + [['mio', 'Solo mi parte (' + pctT(o.Pct_Split_Propio) + ' de la comisión)'], ['total', 'Comisión total']].map(x => '<button type="button" data-a="alcance" data-v="' + x[0] + '" aria-pressed="' + (MV.alcance === x[0]) + '">' + x[1] + '</button>').join('') + '</span>' +
+    '<span class="hint" style="display:block;margin-top:4px;font-size:12px;color:var(--tinta2)">Si cobrás la comisión total y después le pagás al partner, elegí "Comisión total" y registrá su parte como egreso.</span>';
+}
+const pctOp = (o, alc) => alc === 'total' || o.Pct_Split_Propio === '' ? N(o.Pct_Comision_Total) : Number((N(o.Pct_Comision_Total) * N(o.Pct_Split_Propio) / 100).toFixed(8));
+function autocompletarOp() {
+  const o = operacion(campoM('ID_Operacion').value);
+  if (!o) return;
+  if (MV.m.Es_Comision === 'Sí') {
+    if (campoM('Moneda').value !== o.Moneda_Op) { campoM('Moneda').value = o.Moneda_Op; campoM('Tipo_Cambio_ARS').value = tcRef(o.Moneda_Op) || ''; }
+    campoM('Base_Calculo_Comision').value = o.Monto_Total_Op;
+    campoM('Pct_Comision_Aplicado').value = pctOp(o, MV.alcance);
+  }
+  if (!campoM('ID_Contacto').value) campoM('ID_Contacto').value = o.ID_Proveedor || o.ID_Comprador || '';
+}
+function sugerir() {
+  const ctx = { Se_Factura: MV.m.Se_Factura, Tipo_Comprobante: campoM('Tipo_Comprobante').value, Moneda: campoM('Moneda').value };
+  const van = T('Impuestos_Config').filter(i => impuestoCorresponde(i, ctx));
+  const ids = van.map(i => i.ID_Impuesto);
+  MV.lineas = MV.lineas.filter(l => !l.auto || ids.includes(l.ID_Impuesto));
+  van.forEach(i => { if (!MV.lineas.some(l => l.ID_Impuesto === i.ID_Impuesto)) MV.lineas.push(lineaDesdeConfig(i, true)); });
+  pintarLineas();
+}
+/* Solo se vuelve a sugerir solo en movimientos nuevos: los guardados no cambian sin pedirlo. */
+const resugerir = () => { if (MV.m.Aplica_Impuestos === 'Sí' && !MV.m.ID_Movimiento) sugerir(); };
+
+function pintarLineas() {
+  const b = $('#bImp');
+  if (MV.m.Aplica_Impuestos !== 'Sí') { b.innerHTML = '<p style="color:var(--tinta2)">No se carga ningún impuesto en este movimiento.</p>'; return; }
+  const libres = T('Impuestos_Config').filter(i => i.Activo === 'Sí' && !MV.lineas.some(l => l.ID_Impuesto === i.ID_Impuesto));
+  const cam = (et, k, l, tipo, cls, lista) => '<label class="campo ' + cls + '">' + et + (tipo === 'select' ? '<select class="ctl" data-l="' + l.k + '" data-c="' + k + '">' + opts(lista, l[k]) + '</select>' : '<input class="ctl" type="' + tipo + '"' + (tipo === 'number' ? ' step="any" min="0"' : '') + ' data-l="' + l.k + '" data-c="' + k + '" value="' + esc(l[k]) + '">') + '</label>';
+  b.innerHTML = (MV.lineas.length ? MV.lineas.map(l => '<div class="imp ' + (l.on ? '' : 'off') + '" data-linea="' + l.k + '"><div class="cabi"><input type="checkbox" data-l="' + l.k + '" data-c="on"' + (l.on ? ' checked' : '') + ' aria-label="Aplicar ' + esc(l.Nombre_Impuesto_Snapshot || 'impuesto manual') + '">' +
+    (l.ID_Impuesto === 'MANUAL' ? '<input class="ctl nom" placeholder="Nombre del impuesto" aria-label="Nombre del impuesto" data-l="' + l.k + '" data-c="Nombre_Impuesto_Snapshot" value="' + esc(l.Nombre_Impuesto_Snapshot) + '">' : '<span class="nom">' + esc(l.Nombre_Impuesto_Snapshot) + '<span class="sec-l" style="font-weight:400;font-size:12px;color:var(--tinta2)">' + esc(l.cfg ? [l.cfg.Jurisdiccion, l.cfg.Base_Aplicacion && 'base: ' + l.cfg.Base_Aplicacion, l.cfg.Condicion_Fiscal_Aplica].filter(Boolean).join(' · ') : l.ID_Impuesto) + '</span></span>') +
+    '<b class="num" data-monto="' + l.k + '"></b><button type="button" class="btn-ico" data-a="quitarL" data-k="' + l.k + '" aria-label="Quitar">' + ico('x') + '</button></div>' +
+    (l.on ? '<div class="cuer">' + cam('Base ARS', 'Base_Calculo_ARS', l, 'number', 'c3') + cam('Alícuota %', 'Alicuota_Aplicada_Pct', l, 'number', 'c3') + cam('Monto fijo ARS', 'Monto_Fijo_ARS', l, 'number', 'c3') + cam('Efecto', 'Efecto_Impuesto', l, 'select', 'c3', S.cat.Efecto_Impuesto) + '</div>' : '') + '</div>').join('')
+    : '<p class="mb-3" style="color:var(--tinta2)">Ningún impuesto del catálogo corresponde a este comprobante y moneda. Podés agregar uno.</p>') +
+    '<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-ch" data-a="sugerirMov">' + ico('wand-sparkles') + 'Cargar sugeridos</button>' + (libres.length ? '<select class="ctl" id="addCat" aria-label="Agregar del catálogo" style="width:auto;min-height:30px;max-width:230px">' + opts(libres.map(i => [i.ID_Impuesto, i.Nombre_Impuesto]), '', 'Agregar del catálogo…') + '</select>' : '') +
+    '<button type="button" class="btn btn-ch" data-a="manualMov">' + ico('plus') + 'Agregar impuesto manual</button></div>';
+  iconos();
+}
+function baseAuto(l, c) {
+  const b = norm(l.cfg && l.cfg.Base_Aplicacion);
+  if (/iva/.test(b) && !/sin iva|neto|antes de iva|excl/.test(b)) {
+    return r2(suma(MV.lineas.filter(x => x !== l && x.on && x.Efecto_Impuesto === EF.suma && /\biva\b/.test(norm(x.Nombre_Impuesto_Snapshot))), montoL));
+  }
+  if (/operaci/.test(b) && c.esCom) return r2(c.baseCom * c.tc);
+  return c.brutoARS;
+}
+const montoL = l => N(l.Monto_Fijo_ARS) > 0 ? N(l.Monto_Fijo_ARS) : r2(N(l.Base_Calculo_ARS) * N(l.Alicuota_Aplicada_Pct) / 100);
+function recalc() {
+  const f = $('#fm');
+  if (!MV || !f) return;
+  const c = { esCom: MV.m.Es_Comision === 'Sí', mon: campoM('Moneda').value };
+  c.tc = c.mon === 'ARS' ? 1 : N(campoM('Tipo_Cambio_ARS').value);
+  c.baseCom = N(campoM('Base_Calculo_Comision').value);
+  if (c.esCom) campoM('Monto_Bruto_Orig').value = r2(c.baseCom * N(campoM('Pct_Comision_Aplicado').value) / 100) || '';
+  c.bruto = N(campoM('Monto_Bruto_Orig').value);
+  c.brutoARS = c.mon === 'ARS' ? c.bruto : r2(c.bruto * c.tc);
+  MV.calc = c;
+  const ap = MV.m.Aplica_Impuestos === 'Sí';
+  const conIva = l => /iva/.test(norm(l.cfg && l.cfg.Base_Aplicacion));
+  MV.lineas.slice().sort((a, b) => conIva(a) - conIva(b)).forEach(l => {
+    if (!l.fijoMan) l.Monto_Fijo_ARS = l.fijoOrig ? r2(l.fijoOrig * (l.monFijo === 'ARS' ? 1 : l.monFijo === c.mon ? c.tc : tcRef(l.monFijo))) : 0;
+    if (!l.baseMan) l.Base_Calculo_ARS = baseAuto(l, c);
+    ['Base_Calculo_ARS', 'Monto_Fijo_ARS'].forEach(k => { const i = $('[data-l="' + l.k + '"][data-c="' + k + '"]', f); if (i && i !== document.activeElement) i.value = l[k]; });
+    const e = $('[data-monto="' + l.k + '"]', f);
+    if (e) e.textContent = l.on ? plata(montoL(l)) : 'No aplica';
+  });
+  const tot = ef => ap ? r2(suma(MV.lineas.filter(l => l.on && l.Efecto_Impuesto === ef), montoL)) : 0;
+  c.resta = tot(EF.resta); c.suma = tot(EF.suma); c.info = tot(EF.info);
+  c.neto = r2(c.brutoARS - c.resta + c.suma);
+  c.netoOrig = c.mon === 'ARS' ? c.neto : (c.tc ? r2(c.neto / c.tc) : 0);
+  const orig = v => c.mon !== 'ARS' && c.tc ? '<small>' + plata(v / c.tc, c.mon) + '</small>' : '';
+  $('#prev').innerHTML = '<div>Bruto<b>' + plata(c.brutoARS) + '</b>' + orig(c.brutoARS) + '</div><div>Impuestos que restan<b>' + plata(c.resta) + '</b></div><div>Impuestos que suman<b>' + plata(c.suma) + '</b></div><div>Provisiones<b>' + plata(c.info) + '</b><small>No cambian el neto</small></div><div>Neto estimado<b>' + plata(c.neto) + '</b>' + orig(c.neto) + '</div>';
+  const est = campoM('Estado_Pago').value;
+  if (/^(cobrado|pagado)$/i.test(est)) campoM('Monto_Pagado_Orig').value = c.netoOrig;
+}
+function alEditarMov(e, f) {
+  const t = e.target;
+  if (t.dataset.l) {
+    const l = MV.lineas.find(x => String(x.k) === t.dataset.l), k = t.dataset.c;
+    if (!l || k === 'on') return;
+    l[k] = t.type === 'number' ? N(t.value) : t.value;
+    l.auto = false;
+    if (k === 'Base_Calculo_ARS') l.baseMan = true;
+    if (k === 'Monto_Fijo_ARS') l.fijoMan = true;
+  }
+  if (t.name === 'Tipo_Cambio_ARS') MV.tcMan = true;
+  if (t.name === 'Monto_Pagado_Orig') {
+    const p = N(t.value), n = MV.calc.netoOrig;
+    campoM('Estado_Pago').value = p <= 0 ? 'Pendiente' : p + 0.004 < n ? 'Parcial' : (/^ingreso/i.test(campoM('Tipo_Movimiento').value) ? 'Cobrado' : 'Pagado');
+    return;
+  }
+  recalc();
+}
+function alCambiarMov(e, f) {
+  const t = e.target;
+  if (t.dataset.c === 'on') {
+    const l = MV.lineas.find(x => String(x.k) === t.dataset.l);
+    l.on = t.checked; l.auto = false;
+    pintarLineas();
+  } else if (t.id === 'addCat') {
+    const i = S.idx.Impuestos_Config[t.value];
+    if (i) MV.lineas.push(lineaDesdeConfig(i));
+    pintarLineas();
+  } else if (t.name === 'Moneda') {
+    f.elements.Tipo_Cambio_ARS.value = tcRef(t.value) || '';
+    pintarMov(); resugerir();
+  } else if (t.name === 'Tipo_Comprobante') {
+    MV.m.Tipo_Comprobante = t.value;
+    pintarMov(); resugerir();
+  } else if (t.name === 'ID_Operacion') {
+    autocompletarOp(); pintarMov(); resugerir();
+  } else if (t.name === 'Estado_Pago') {
+    if (/^pendiente$/i.test(t.value)) f.elements.Monto_Pagado_Orig.value = 0;
+  } else if (t.name === 'Tipo_Movimiento') {
+    const s = f.elements.Estado_Pago;
+    if (s.value === 'Cobrado' && /^egreso/i.test(t.value)) s.value = 'Pagado';
+    else if (s.value === 'Pagado' && /^ingreso/i.test(t.value)) s.value = 'Cobrado';
+  }
+  recalc();
+}
+function guardarMov(d) {
+  const m = {};
+  ['Tipo_Movimiento', 'Fecha_Operacion', 'Fecha_Vencimiento', 'Categoria', 'Concepto_Descripcion', 'ID_Operacion', 'ID_Contacto', 'Base_Calculo_Comision', 'Pct_Comision_Aplicado', 'Moneda', 'Tipo_Cambio_ARS', 'Monto_Bruto_Orig', 'Entidad_Cuenta', 'Tipo_Comprobante', 'Nro_Comprobante', 'Estado_Pago', 'Monto_Pagado_Orig', 'Notas'].forEach(k => { m[k] = d[k]; });
+  m.ID_Movimiento = MV.m.ID_Movimiento || '';
+  ['Es_Comision', 'Se_Factura', 'Aplica_Impuestos'].forEach(k => { m[k] = MV.m[k]; });
+  const c = MV.calc;
+  if (N(m.Monto_Pagado_Orig) > c.netoOrig + 0.009) throw new Error('El monto cobrado o pagado supera el neto (' + plata(c.netoOrig, c.mon) + ').');
+  if (m.Estado_Pago === 'Parcial' && !(N(m.Monto_Pagado_Orig) > 0)) throw new Error('Para el estado Parcial, ingresá cuánto se cobró o pagó.');
+  const act = MV.lineas.filter(l => l.on);
+  if (m.Aplica_Impuestos === 'Sí' && !act.length) throw new Error('Marcaste que aplica impuestos pero no hay ninguno seleccionado. Agregá uno o elegí No.');
+  if (act.some(l => !String(l.Nombre_Impuesto_Snapshot).trim()) && m.Aplica_Impuestos === 'Sí') throw new Error('Hay un impuesto manual sin nombre.');
+  const imps = act.map(l => ({ ID_Det_Imp: l.ID_Det_Imp, ID_Impuesto: l.ID_Impuesto, Nombre_Impuesto_Snapshot: l.Nombre_Impuesto_Snapshot, Base_Calculo_ARS: N(l.Base_Calculo_ARS), Alicuota_Aplicada_Pct: N(l.Alicuota_Aplicada_Pct), Monto_Fijo_ARS: N(l.Monto_Fijo_ARS), Efecto_Impuesto: l.Efecto_Impuesto, Estado_Fiscal: l.Estado_Fiscal, Periodo_Fiscal: l.Periodo_Fiscal, Fecha_Pago_Impuesto: l.Fecha_Pago_Impuesto, Notas: l.Notas }));
+  const nuevo = !m.ID_Movimiento;
+  return api('guardarMovimiento', { movimiento: m, impuestos: imps, vincularComision: MV.vincular }).then(r => (nuevo ? 'Creado ' : 'Cambios guardados en ') + r.id);
+}
+const catCom = re => S.cat.Categorias_Movimiento.find(c => re.test(norm(c))) || '';
+function movDesdeOp(id) {
+  const o = operacion(id);
+  if (!o) return;
+  const ya = T('Movimientos_Economicos').filter(m => m.ID_Operacion === id && m.Es_Comision === 'Sí' && esIngreso(m) && !anulado(m));
+  formMov({
+    Tipo_Movimiento: 'Ingreso', Categoria: catCom(/comisi/), ID_Operacion: id, ID_Contacto: o.ID_Proveedor || o.ID_Comprador, Concepto_Descripcion: 'Comisión ' + o.Nombre_Operacion, Entidad_Cuenta: o.Entidad_Cobro, Moneda: o.Moneda_Op, Es_Comision: 'Sí', Base_Calculo_Comision: o.Monto_Total_Op, Pct_Comision_Aplicado: pctOp(o, 'mio'),
+    Se_Factura: o.Se_Factura_Previsto === 'No' || !o.Se_Factura_Previsto ? 'No' : 'Sí', Tipo_Comprobante: o.Tipo_Comprobante_Previsto, Aplica_Impuestos: o.Aplica_Impuestos_Previsto === 'Sí' ? 'Sí' : 'No'
+  }, { aviso: ya.length ? 'Esta operación ya tiene comisión registrada en ' + ya.map(m => m.ID_Movimiento).join(', ') + '. Revisá que no quede duplicada.' : '' });
+}
+function movDesdeCom(id) {
+  const c = S.idx.Comisiones_Split[id], o = operacion(c.ID_Operacion) || {}, p = esPropio(c);
+  formMov({
+    Tipo_Movimiento: p ? 'Ingreso' : 'Egreso', Categoria: p ? catCom(/comisi/) : (catCom(/partner/) || catCom(/comisi/)), ID_Operacion: c.ID_Operacion, ID_Contacto: p ? (o.ID_Proveedor || o.ID_Comprador) : c.ID_Beneficiario, Concepto_Descripcion: (p ? 'Comisión ' : 'Pago a partner ') + nomOp(c.ID_Operacion), Entidad_Cuenta: o.Entidad_Cobro, Moneda: c.Moneda, Es_Comision: 'Sí',
+    Base_Calculo_Comision: c.Base_Operacion_Orig, Pct_Comision_Aplicado: Number((N(c.Pct_Comision_Sobre_Op) * N(c.Pct_Participacion_Split) / 100).toFixed(8)), Fecha_Vencimiento: c.Fecha_Pago_Est >= S.hoy ? c.Fecha_Pago_Est : '', Se_Factura: c.Se_Factura === 'Sí' ? 'Sí' : 'No', Aplica_Impuestos: p && o.Aplica_Impuestos_Previsto === 'Sí' ? 'Sí' : 'No', Tipo_Comprobante: p ? o.Tipo_Comprobante_Previsto : ''
+  }, { vincular: id });
+}
+function formPago(id) {
+  const m = S.idx.Movimientos_Economicos[id];
+  const v = esIngreso(m) ? 'cobro' : 'pago';
+  abrirModal({
+    titulo: 'Registrar ' + v, tam: 'chica', boton: 'Registrar ' + v,
+    cuerpo: '<p class="mb-3">' + esc(m.Concepto_Descripcion) + '<br><span style="color:var(--tinta2)">Saldo pendiente: <b>' + plata(m.Saldo_Pendiente_Orig, m.Moneda) + '</b></span></p><div class="rejilla">' + campo('Importe en ' + m.Moneda, 'monto', 'num', m.Saldo_Pendiente_Orig, { cls: 'c6', req: 1 }) + campo('Fecha', 'fecha', 'date', S.hoy, { cls: 'c6', req: 1 }) + '</div>',
+    guardar: d => api('registrarPago', id, d.monto, d.fecha).then(() => 'Se registró el ' + v + ' de ' + plata(d.monto, m.Moneda))
+  });
+}
+function borrarMov(id, forzar) {
+  const m = S.idx.Movimientos_Economicos[id], n = T('Movimientos_Impuestos').filter(l => l.ID_Movimiento === id).length;
+  confirmar('Eliminar ' + id, 'Se va a eliminar "' + m.Concepto_Descripcion + '"' + (n ? ' junto con ' + n + ' impuesto(s) cargado(s)' : '') + '. No se puede deshacer desde la app. Si querés conservar el registro, editalo y poné el estado Anulado.', 'Eliminar', true).then(s => {
+    if (s) api('eliminarMovimiento', id, n > 0).then(() => { render(); toast(id + ' eliminado'); }).catch(e => toast(e.message, true));
+  });
+}
+
+/* ---------- CSV ---------- */
+function csv(nombre, columnas, filas) {
+  const cel = v => {
+    if (typeof v === 'number') return String(v).replace('.', ',');
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  if (!filas.length) return toast('No hay filas para exportar con estos filtros.', true);
+  const txt = '\ufeff' + [columnas.join(';')].concat(filas.map(f => columnas.map(c => cel(f[c])).join(';'))).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+  a.download = nombre + '_' + S.hoy + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(filas.length + ' filas exportadas');
+}
+
+/* ==================== 6. Impuestos ==================== */
+V.impuestos = function () {
+  const cat = S.impTab === 'cat';
+  $('#vista').innerHTML = '<div class="pest" role="tablist"><button role="tab" data-a="impTab" data-v="liq" aria-selected="' + !cat + '">Liquidación</button><button role="tab" data-a="impTab" data-v="cat" aria-selected="' + cat + '">Catálogo de impuestos</button></div>' +
+    (cat ? '<div class="nota">' + ico('triangle-alert') + '<span>Las alícuotas y montos son valores de referencia que podés editar. Validalos con tu contador antes de usarlos para facturar o liquidar.</span></div><div class="flex justify-end mb-3"><button class="btn btn-pri" data-a="nuevoImp">' + ico('plus') + 'Nuevo impuesto</button></div>'
+      : '<div class="filtros">' + filtro('Período', 'per', 'select', unicos('Movimientos_Impuestos', 'Periodo_Fiscal').sort().reverse()) + filtro('Jurisdicción', 'jur', 'select', Array.from(new Set(S.cat.Jurisdicciones_Imp.concat(T('Movimientos_Impuestos').map(jurDe))))) + filtro('Estado fiscal', 'est', 'select', S.cat.Estados_Fiscal) + '<div class="flex-1"></div><button class="btn" data-a="csvImp">' + ico('download') + 'Exportar CSV</button></div>') +
+    '<div id="res">' + RES.impuestos() + '</div>';
+};
+function impFiltrados() {
+  const f = S.f.impuestos;
+  return T('Movimientos_Impuestos').filter(l => (!f.per || l.Periodo_Fiscal === f.per) && (!f.jur || jurDe(l) === f.jur) && (!f.est || l.Estado_Fiscal === f.est) && !anulado(S.idx.Movimientos_Economicos[l.ID_Movimiento] || {}))
+    .sort((a, b) => a.Periodo_Fiscal === b.Periodo_Fiscal ? (a.ID_Det_Imp < b.ID_Det_Imp ? 1 : -1) : a.Periodo_Fiscal < b.Periodo_Fiscal ? 1 : -1);
+}
+RES.impuestos = function () {
+  if (S.impTab === 'cat') {
+    return '<div class="panel">' + tabla(['Activo', 'Impuesto', 'Jurisdicción', '#Alícuota', '#Monto fijo', 'Base', 'Aplica a', 'Efecto', ''], T('Impuestos_Config').map(i =>
+      '<tr><td><button class="sw" role="switch" aria-checked="' + (i.Activo === 'Sí') + '" aria-label="' + esc(i.Nombre_Impuesto) + ' activo" data-a="swImp" data-id="' + esc(i.ID_Impuesto) + '"></button></td><td><button class="enlace" data-a="editImp" data-id="' + esc(i.ID_Impuesto) + '">' + esc(i.Nombre_Impuesto) + '</button><span class="sec-l">' + esc(i.ID_Impuesto + (i.Tipo_Impuesto ? ' · ' + i.Tipo_Impuesto : '')) + '</span></td><td>' + esc(i.Jurisdiccion) + '</td><td class="num">' + pctT(i.Alicuota_Pct) + '</td><td class="num">' + (N(i.Monto_Fijo) ? plata(i.Monto_Fijo, i.Moneda_Fijo || 'ARS') : '—') + '</td><td>' + esc(i.Base_Aplicacion || '—') + '</td><td>' + esc(i.Comprobantes_Afectados || 'Todos') + '<span class="sec-l">' + (norm(i.Aplica_Si_Factura) === 'si' ? 'Solo si se factura' : 'Con o sin factura') + '</span></td><td>' + esc(i.Efecto_Impuesto) + '</td><td class="acc">' + btnIco('editImp', i.ID_Impuesto, 'pencil', 'Editar') + btnIco('delImp', i.ID_Impuesto, 'trash-2', 'Eliminar') + '</td></tr>'), vacio('Todavía no hay impuestos en el catálogo.', 'nuevoImp', 'Crear el primero')) + '</div>';
+  }
+  const l = impFiltrados();
+  if (!l.length) return '<div class="panel">' + (T('Movimientos_Impuestos').length ? vacio('Ningún impuesto coincide con los filtros.') : vacio('Los impuestos aparecen acá cuando cargás un movimiento que los aplica.')) + '</div>';
+  const g = {};
+  l.forEach(x => { const k = x.Nombre_Impuesto_Snapshot + '|' + jurDe(x); g[k] = g[k] || { n: x.Nombre_Impuesto_Snapshot, j: jurDe(x), c: 0, t: 0, p: 0 }; g[k].c++; g[k].t += N(x.Monto_Impuesto_ARS); if (fiscalAbierto(x)) g[k].p += N(x.Monto_Impuesto_ARS); });
+  const sel = l.filter(x => S.sel[x.ID_Det_Imp]);
+  return '<div class="panel mb-4"><header><h2>Resumen por impuesto</h2></header>' + tabla(['Impuesto', 'Jurisdicción', '#Líneas', '#Total', '#Por liquidar'], Object.values(g).sort((a, b) => b.t - a.t).map(x => '<tr><td>' + esc(x.n) + '</td><td>' + esc(x.j) + '</td><td class="num">' + x.c + '</td><td class="num">' + plata(x.t) + '</td><td class="num">' + plata(x.p) + '</td></tr>'), '') + '</div>' +
+    '<div class="panel"><div class="tira" style="align-items:center"><span>' + (sel.length ? sel.length + ' seleccionados: <b>' + plata(suma(sel, x => x.Monto_Impuesto_ARS)) + '</b>' : 'Seleccioná líneas para cambiarles el estado') + '</span><span class="flex flex-wrap gap-2">' + ['Provisionado', 'Retenido', 'Pagado', 'Exento'].map(e => '<button class="btn btn-ch" data-a="fiscal" data-v="' + e + '"' + (sel.length ? '' : ' disabled') + '>' + e + '</button>').join('') + '</span></div>' +
+    tabla(['<input type="checkbox" data-sel="*" aria-label="Seleccionar todos"' + (sel.length === l.length ? ' checked' : '') + '>', 'Período', 'Impuesto', 'Movimiento', '#Base', '#Alícuota', '#Monto', 'Efecto', 'Estado'], l.map(x => {
+      const m = S.idx.Movimientos_Economicos[x.ID_Movimiento];
+      return '<tr><td><input type="checkbox" data-sel="' + esc(x.ID_Det_Imp) + '" aria-label="Seleccionar ' + esc(x.ID_Det_Imp) + '"' + (S.sel[x.ID_Det_Imp] ? ' checked' : '') + '></td><td class="whitespace-nowrap">' + esc(x.Periodo_Fiscal || '—') + '</td><td>' + esc(x.Nombre_Impuesto_Snapshot) + '<span class="sec-l">' + esc(x.ID_Det_Imp + ' · ' + jurDe(x)) + '</span></td><td>' + (m ? '<button class="enlace" data-a="editMov" data-id="' + esc(x.ID_Movimiento) + '">' + esc(x.ID_Movimiento) + '</button><span class="sec-l">' + esc(m.Concepto_Descripcion) + '</span>' : esc(x.ID_Movimiento) + '<span class="sec-l neg">Movimiento inexistente</span>') +
+        '</td><td class="num">' + plata(x.Base_Calculo_ARS) + '</td><td class="num">' + (N(x.Monto_Fijo_ARS) > 0 ? 'Fijo' : pctT(x.Alicuota_Aplicada_Pct)) + '</td><td class="num">' + plata(x.Monto_Impuesto_ARS) + '</td><td>' + esc(x.Efecto_Impuesto) + '</td><td>' + chipEstado(x.Estado_Fiscal) + (x.Fecha_Pago_Impuesto ? '<span class="sec-l">' + fFecha(x.Fecha_Pago_Impuesto) + '</span>' : '') + '</td></tr>';
+    }), '') + '</div>';
+};
+function formImp(i) {
+  i = i || { Activo: 'Sí', Aplica_Si_Factura: 'Sí', Moneda_Fijo: 'ARS', Jurisdiccion: S.par.Jurisdiccion_Default || '', Comprobantes_Afectados: 'Todos' };
+  abrirModal({
+    titulo: i.ID_Impuesto ? 'Editar ' + esc(i.ID_Impuesto) : 'Nuevo impuesto',
+    cuerpo: '<div class="nota">' + ico('triangle-alert') + '<span>Valor de referencia: validalo con tu contador. Los cambios valen para movimientos nuevos; los ya cargados conservan su alícuota.</span></div><div class="rejilla">' + campo('Nombre', 'Nombre_Impuesto', 'text', i.Nombre_Impuesto, { cls: 'c8', req: 1 }) + campo('Activo', 'Activo', 'select', i.Activo, { cls: 'c4', req: 1, lista: S.cat.Si_No }) +
+      campo('Jurisdicción', 'Jurisdiccion', 'select', i.Jurisdiccion, { cls: 'c6', req: 1, lista: S.cat.Jurisdicciones_Imp, vacio: 'Elegir…' }) + campo('Tipo', 'Tipo_Impuesto', 'select', i.Tipo_Impuesto, { cls: 'c6', lista: S.cat.Tipos_Impuesto, vacio: 'Sin definir' }) +
+      campo('Alícuota %', 'Alicuota_Pct', 'num', i.Alicuota_Pct, { attr: 'max="100"', hint: 'Ejemplo: 3,6' }) + campo('Monto fijo', 'Monto_Fijo', 'num', i.Monto_Fijo, { hint: 'Si es mayor a 0, reemplaza la alícuota' }) + campo('Moneda del monto fijo', 'Moneda_Fijo', 'select', i.Moneda_Fijo, { lista: S.cat.Monedas, vacio: 'No aplica' }) +
+      campo('Base de aplicación', 'Base_Aplicacion', 'select', i.Base_Aplicacion, { cls: 'c6', lista: S.cat.Bases_Impuesto, vacio: 'Monto bruto' }) + campo('Efecto', 'Efecto_Impuesto', 'select', i.Efecto_Impuesto, { cls: 'c6', req: 1, lista: S.cat.Efecto_Impuesto, vacio: 'Elegir…' }) +
+      campo('Requiere factura', 'Aplica_Si_Factura', 'select', i.Aplica_Si_Factura, { cls: 'c6', lista: S.cat.Si_No, hint: 'Sí: solo se sugiere si se factura' }) + campo('Condición fiscal', 'Condicion_Fiscal_Aplica', 'lista', i.Condicion_Fiscal_Aplica, { cls: 'c6', lista: ['Todas'].concat(S.cat.Condiciones_Fiscales), hint: 'Informativo: no filtra' }) +
+      campo('Comprobantes afectados', 'Comprobantes_Afectados', 'text', i.Comprobantes_Afectados, { cls: 'c12', hint: 'Todos, o una lista separada por comas: Factura A, Factura B' }) + campo('Notas y referencia normativa', 'Notas_Referencia', 'area', i.Notas_Referencia, { cls: 'c12' }) + '</div>',
+    guardar: o => guardar('Impuestos_Config', Object.assign(o, { ID_Impuesto: i.ID_Impuesto || '' }))
+  });
+}
+function marcarFiscal(estado) {
+  const ids = impFiltrados().filter(x => S.sel[x.ID_Det_Imp]).map(x => x.ID_Det_Imp);
+  const ok = f => api('actualizarEstadoFiscal', ids, estado, f || '').then(() => { S.sel = {}; return ids.length + (ids.length === 1 ? ' línea marcada' : ' líneas marcadas') + ' como ' + estado; });
+  if (estado !== 'Pagado') return ok().then(t => { render(); toast(t); }).catch(e => toast(e.message, true));
+  abrirModal({ titulo: 'Marcar como pagado', tam: 'chica', boton: 'Marcar como pagado', cuerpo: '<p class="mb-3">' + ids.length + ' línea(s) por ' + plata(suma(ids, x => S.idx.Movimientos_Impuestos[x].Monto_Impuesto_ARS)) + '</p><div class="rejilla">' + campo('Fecha de pago', 'fecha', 'date', S.hoy, { cls: 'c12', req: 1 }) + '</div>', guardar: d => ok(d.fecha) });
+}
+
+/* ==================== 7. Interacciones y configuración ==================== */
+V.interacciones = function () {
+  const p = S.par;
+  $('#vista').innerHTML = '<div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] items-start"><div><div class="filtros">' + filtro('Buscar', 'q', 'busca') + '<label>Mostrar<select class="ctl" data-f="estado">' + opts([['abiertas', 'Tareas abiertas'], ['todas', 'Todas las interacciones']], S.f.interacciones.estado) + '</select></label>' + filtro('Canal', 'canal', 'select', S.cat.Canales_CRM) + '<div class="flex-1"></div><button class="btn btn-pri" data-a="nuevaInt">' + ico('plus') + 'Registrar</button></div><div class="panel"><div class="cuerpo" id="res">' + RES.interacciones() + '</div></div></div>' +
+    '<div class="panel" id="param"><header><h2>Tipos de cambio de referencia</h2></header><form class="cuerpo" id="fPar"><div class="rejilla">' + campo('USD a ARS', 'Tipo_Cambio_USD_ARS_Ref', 'num', p.Tipo_Cambio_USD_ARS_Ref, { cls: 'c6', req: 1 }) + campo('EUR a ARS', 'Tipo_Cambio_EUR_ARS_Ref', 'num', p.Tipo_Cambio_EUR_ARS_Ref, { cls: 'c6', req: 1 }) + '</div><p class="text-xs my-3" style="color:var(--tinta2)">Se usan para el pipeline y como valor inicial en movimientos nuevos. Los movimientos ya cargados conservan su tipo de cambio.' + (p.Ultima_Actualizacion ? '<br>Última actualización: ' + esc(fFecha(String(p.Ultima_Actualizacion))) : '') + '</p><button class="btn btn-pri">Guardar tipos de cambio</button></form>' +
+    '<div class="cuerpo datos" style="border-top:1px solid var(--linea2)">' + Object.keys(p).filter(k => !/^Tipo_Cambio|^Ultima/.test(k)).map(k => '<div><small>' + esc(k.replace(/_/g, ' ')) + '</small>' + esc(p[k]) + '</div>').join('') + '</div></div></div>';
+};
+RES.interacciones = function () {
+  const f = S.f.interacciones, ab = f.estado !== 'todas';
+  const l = T('Interacciones_CRM').filter(i => (!ab || tareaAbierta(i)) && (!f.canal || i.Canal === f.canal) && coincide(f.q, [i.Resumen, i.Proximo_Paso, nomCon(i.ID_Contacto), nomOp(i.ID_Operacion), i.Responsable]))
+    .sort((a, b) => ab ? ((a.Fecha_Recordatorio || '9999') < (b.Fecha_Recordatorio || '9999') ? -1 : 1) : (a.Fecha_Hora < b.Fecha_Hora ? 1 : -1));
+  return l.slice(0, S.limite).map(filaInt).join('') + (l.length > S.limite ? '<div class="vacio"><button class="btn" data-a="verMas">Mostrar más</button></div>' : '') || vacio(ab ? 'No hay tareas abiertas.' : 'No hay interacciones para mostrar.', 'nuevaInt', 'Registrar una interacción');
+};
+function filaInt(i) {
+  const ab = tareaAbierta(i), v = i.Fecha_Recordatorio;
+  return '<div class="fila-l ' + (ab ? '' : 'hecha') + '"><div class="txt"><b>' + esc(i.Resumen) + '</b><small>' + esc([fFecha(i.Fecha_Hora), i.Canal, nomCon(i.ID_Contacto), nomOp(i.ID_Operacion), i.Responsable].filter(Boolean).join(' · ')) + '</small>' + (i.Proximo_Paso || v ? '<div class="mt-1">' + (v ? '<span class="chip ' + (ab ? (v < S.hoy ? 'mal' : v === S.hoy ? 'ojo' : 'pri') : '') + '">' + fFecha(v) + '</span> ' : '') + esc(i.Proximo_Paso) + '</div>' : '') + '</div>' +
+    (ab ? '<button class="btn btn-ch" data-a="hecha" data-id="' + esc(i.ID_Interaccion) + '">' + ico('check') + 'Completar</button>' : chipEstado(i.Estado_Tarea)) + btnIco('editInt', i.ID_Interaccion, 'pencil', 'Editar') + btnIco('delInt', i.ID_Interaccion, 'trash-2', 'Eliminar') + '</div>';
+}
+function formInt(i) {
+  const a = new Date(), p = n => String(n).padStart(2, '0');
+  i = Object.assign({ Fecha_Hora: a.getFullYear() + '-' + p(a.getMonth() + 1) + '-' + p(a.getDate()) + ' ' + p(a.getHours()) + ':' + p(a.getMinutes()), Canal: S.cat.Canales_CRM[0], Estado_Tarea: S.cat.Estados_Tarea[0] }, i || {});
+  abrirModal({
+    titulo: i.ID_Interaccion ? 'Editar ' + esc(i.ID_Interaccion) : 'Registrar interacción',
+    cuerpo: '<div class="rejilla">' + campo('Qué pasó', 'Resumen', 'area', i.Resumen, { cls: 'c12', req: 1 }) + campo('Fecha y hora', 'Fecha_Hora', 'datetime-local', String(i.Fecha_Hora).replace(' ', 'T'), { cls: 'c6', req: 1 }) + campo('Canal', 'Canal', 'select', i.Canal, { cls: 'c6', lista: S.cat.Canales_CRM }) +
+      campo('Contacto', 'ID_Contacto', 'select', i.ID_Contacto, { cls: 'c6 solo', lista: optsCon(), vacio: 'Sin contacto' }) + campo('Operación', 'ID_Operacion', 'select', i.ID_Operacion, { cls: 'c6 solo', lista: optsOp(), vacio: 'Sin operación' }) +
+      campo('Próximo paso', 'Proximo_Paso', 'text', i.Proximo_Paso, { cls: 'c12' }) + campo('Recordatorio', 'Fecha_Recordatorio', 'date', i.Fecha_Recordatorio) + campo('Estado', 'Estado_Tarea', 'select', i.Estado_Tarea, { lista: S.cat.Estados_Tarea }) + campo('Responsable', 'Responsable', 'lista', i.Responsable, { lista: unicos('Interacciones_CRM', 'Responsable') }) + '</div>',
+    guardar: o => guardar('Interacciones_CRM', Object.assign(o, { ID_Interaccion: i.ID_Interaccion || '' }))
+  });
+}
+
+/* ==================== Acciones ==================== */
+const pasar = fn => { if (Modal.sucio) return confirmar('Descartar cambios', 'Hay datos sin guardar en este formulario.', 'Descartar', true).then(s => { if (s) fn(); }); fn(); };
+const reg = (t, id) => S.idx[t][id];
+const A = {
+  ir: d => { S.vista = d.v; S.limite = 200; S.sel = {}; $('#nav').classList.remove('abierta'); render(); window.scrollTo(0, 0); },
+  abrirNav: () => $('#nav').classList.add('abierta'), cerrarNav: () => $('#nav').classList.remove('abierta'),
+  refrescar: () => cargar(), irParametros: () => { A.ir({ v: 'interacciones' }); $('#param').scrollIntoView({ block: 'center' }); $('#fPar .ctl').focus(); },
+  cerrarModal: () => cerrarModal(), dlgSi: () => cerrarDlg(true), dlgNo: () => cerrarDlg(false),
+  verMas: () => { S.limite += 200; renderRes(); }, limpiar: () => { S.f[S.vista] = {}; render(); },
+  nuevoCon: () => formCon(), editCon: d => pasar(() => formCon(contacto(d.id))), verCon: d => verCon(d.id), delCon: d => eliminar('CRM_Contactos', d.id, nomCon(d.id)),
+  nuevaOp: () => formOp(), editOp: d => pasar(() => formOp(operacion(d.id))), delOp: d => eliminar('CRM_Operaciones', d.id, nomOp(d.id)), opVista: d => { S.opVista = d.v; render(); }, comDesdeOp: d => pasar(() => movDesdeOp(d.id)),
+  nuevaCom: () => formCom(), editCom: d => formCom(reg('Comisiones_Split', d.id)), delCom: d => eliminar('Comisiones_Split', d.id, 'Split de ' + nomOp(reg('Comisiones_Split', d.id).ID_Operacion)), movDesdeCom: d => movDesdeCom(d.id),
+  nuevoMov: () => formMov(), editMov: d => { const m = reg('Movimientos_Economicos', d.id); if (m) formMov(m); else toast('Ese movimiento ya no existe.', true); }, delMov: d => borrarMov(d.id), pagar: d => formPago(d.id), csvMov: () => csv('movimientos', Object.keys(T('Movimientos_Economicos')[0] || {}), movsFiltrados()),
+  togMov: d => { MV.m[d.k] = d.v; Modal.sucio = true; if (d.k === 'Es_Comision' && d.v === 'Sí') { autocompletarOp(); if (!campoM('Categoria').value) campoM('Categoria').value = catCom(/comisi/); } pintarMov(); if (d.k === 'Aplica_Impuestos' && d.v === 'Sí' && !MV.lineas.length) sugerir(); else resugerir(); recalc(); },
+  alcance: d => { MV.alcance = d.v; Modal.sucio = true; autocompletarOp(); pintarAlcance(); recalc(); },
+  sugerirMov: () => { Modal.sucio = true; sugerir(); recalc(); }, quitarL: d => { Modal.sucio = true; const l = MV.lineas.find(x => String(x.k) === d.k); if (l.auto) { l.on = false; l.auto = false; } else MV.lineas = MV.lineas.filter(x => x !== l); pintarLineas(); recalc(); },
+  manualMov: () => { Modal.sucio = true; MV.lineas.push({ k: ++seqL, on: true, auto: false, baseMan: false, fijoMan: true, cfg: null, ID_Det_Imp: '', ID_Impuesto: 'MANUAL', Nombre_Impuesto_Snapshot: '', Alicuota_Aplicada_Pct: 0, Monto_Fijo_ARS: 0, Base_Calculo_ARS: 0, Efecto_Impuesto: EF.resta, Estado_Fiscal: 'Pendiente', Periodo_Fiscal: '', Fecha_Pago_Impuesto: '', Notas: '' }); pintarLineas(); recalc(); const i = $$('#bImp input.nom').pop(); if (i) i.focus(); },
+  impTab: d => { S.impTab = d.v; render(); }, nuevoImp: () => formImp(), editImp: d => formImp(reg('Impuestos_Config', d.id)), delImp: d => eliminar('Impuestos_Config', d.id, reg('Impuestos_Config', d.id).Nombre_Impuesto),
+  swImp: d => { const i = reg('Impuestos_Config', d.id), v = i.Activo === 'Sí' ? 'No' : 'Sí', antes = i.Activo; i.Activo = v; renderRes(); api('guardarRegistro', 'Impuestos_Config', { ID_Impuesto: d.id, Activo: v }).then(() => { renderRes(); toast(i.Nombre_Impuesto + (v === 'Sí' ? ' activado' : ' desactivado')); }).catch(e => { reg('Impuestos_Config', d.id).Activo = antes; renderRes(); toast(e.message, true); }); },
+  fiscal: d => marcarFiscal(d.v), csvImp: () => csv('impuestos', ['Jurisdiccion'].concat(Object.keys(T('Movimientos_Impuestos')[0] || {})), impFiltrados().map(l => Object.assign({ Jurisdiccion: jurDe(l) }, l))),
+  nuevaInt: d => formInt(d.con ? { ID_Contacto: d.con } : null), editInt: d => formInt(reg('Interacciones_CRM', d.id)), delInt: d => eliminar('Interacciones_CRM', d.id, reg('Interacciones_CRM', d.id).Resumen),
+  hecha: d => { const e = S.cat.Estados_Tarea.find(x => /complet|hech/.test(norm(x))) || 'Completada'; api('guardarRegistro', 'Interacciones_CRM', { ID_Interaccion: d.id, Estado_Tarea: e }).then(() => { const i = reg('Interacciones_CRM', d.id); if (!$('#modal').hidden && i && i.ID_Contacto) verCon(i.ID_Contacto); render(); toast('Tarea completada'); }).catch(x => toast(x.message, true)); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b.dataset, b);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'fm') enviarForm(e.target);
+  if (e.target.id === 'fPar') {
+    api('actualizarParametros', leerForm(e.target)).then(d => { S.par = d.parametros; S.notasPar = d.notasParametros; render(); toast('Tipos de cambio actualizados'); }).catch(x => toast(x.message, true));
+  }
+});
+let tmr;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.closest('#fm')) Modal.sucio = true;
+  if (t.dataset.f && t.tagName === 'INPUT') { S.f[S.vista][t.dataset.f] = t.value; S.limite = 200; clearTimeout(tmr); tmr = setTimeout(renderRes, 160); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.f && t.tagName === 'SELECT') { S.f[S.vista][t.dataset.f] = t.value; S.limite = 200; if (t.dataset.full) render(); else renderRes(); }
+  if (t.dataset.etapaDe) cambiarEtapa(t.dataset.etapaDe, t.value);
+  if (t.dataset.sel) {
+    if (t.dataset.sel === '*') impFiltrados().forEach(l => { S.sel[l.ID_Det_Imp] = t.checked; }); else S.sel[t.dataset.sel] = t.checked;
+    renderRes();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('#dialogo').hidden) cerrarDlg(false); else if (!$('#modal').hidden) cerrarModal(); }
+  if (e.key === 'Tab') {
+    const c = !$('#dialogo').hidden ? $('#dialogo') : !$('#modal').hidden ? $('#modal') : null;
+    if (!c) return;
+    const f = $$('button,input,select,textarea,a[href]', c).filter(x => !x.disabled && x.offsetParent);
+    if (!f.length) return;
+    if (!c.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); }
+    else if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+let arr = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kcard'); if (c) { arr = c.dataset.id; e.dataTransfer.setData('text/plain', arr); e.dataTransfer.effectAllowed = 'move'; } });
+document.addEventListener('dragover', e => { const c = e.target.closest && e.target.closest('.kcol'); if (c && arr) { e.preventDefault(); $$('.kcol.encima').forEach(x => x !== c && x.classList.remove('encima')); c.classList.add('encima'); } });
+document.addEventListener('drop', e => { const c = e.target.closest && e.target.closest('.kcol'); if (c && arr) { e.preventDefault(); const id = arr; arr = null; cambiarEtapa(id, c.dataset.etapa); } });
+document.addEventListener('dragend', () => { arr = null; $$('.kcol.encima').forEach(x => x.classList.remove('encima')); });
+
+if (window.google && google.script) cargar();
+</script>
+  <script>
+    /* Si la página se abrió fuera de Apps Script, lo explica en vez de quedar en "Cargando". */
+    if (typeof google === 'undefined' || !google.script) {
+      document.getElementById('vista').innerHTML = '<div style="padding:40px;text-align:center"><b>Esta página funciona solo dentro de Google Apps Script.</b><p>Abrila desde el menú CRM Broker de la planilla o desde la URL de la aplicación web.</p></div>';
+    }
+  </script>
+</body>
+</html>
